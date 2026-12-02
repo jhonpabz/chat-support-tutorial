@@ -12,17 +12,17 @@ import type { TourState } from './components/Tour';
 import { FEATURES, TOURS } from './data/content';
 import type { Link, RoleKey, TourKey } from './data/types';
 import { LangContext, type Lang } from './lib/i18n';
-import { ThemeContext, storage, useThemeState } from './lib/theme';
+import { ThemeContext, useThemeState } from './lib/theme';
 
+/** Always opens in Chinese; the EN button switches for this visit, and ?lang=en links open in English. */
 function initialLang(): Lang {
-  const value = new URLSearchParams(location.search).get('lang') || storage.get('tutorial:lang');
-  return value === 'en' ? 'en' : 'zh';
+  return new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'zh';
 }
 
 const focusQuiet = (selector: string) => document.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
 
 export default function App() {
-  const [lang, setLangState] = useState<Lang>(initialLang);
+  const [lang, setLang] = useState<Lang>(initialLang);
   const { theme, setTheme } = useThemeState();
   const [role, setRole] = useState<RoleKey>('agent');
   const [feature, setFeature] = useState<FeatureState>({ id: 'dashboard', sub: 0 });
@@ -33,7 +33,6 @@ export default function App() {
   });
   const [zoom, setZoom] = useState<string | null>(null);
 
-  const setLang = (next: Lang) => { setLangState(next); storage.set('tutorial:lang', next); };
   const setTour = useCallback((key: TourKey, next: TourState) => setTours((all) => ({ ...all, [key]: next })), []);
 
   useEffect(() => {
@@ -48,7 +47,7 @@ export default function App() {
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }, []);
 
-  /** "See it on screen" links from the role tasks and the What's new cards. */
+  /** "See it on screen" links from the role tasks and the Highlights section. */
   const goTo = (link: Link) => {
     if ('tour' in link) {
       const index = Math.max(TOURS[link.tour].findIndex((v) => v.id === link.view), 0);

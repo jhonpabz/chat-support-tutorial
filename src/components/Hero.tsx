@@ -8,7 +8,7 @@ import { Avatar, Band, Checks, Icon, IconBadge, SectionHead, Wrap, btnDefault, b
 const FACTS: [IconName, Tone, string, string, string, string][] = [
   ['zap', '', '实时同步', 'Real time', '消息即时推送，断线重连后自动补齐。', 'Messages arrive instantly and catch up after a reconnect.'],
   ['route', 'green', '3 种分配策略', '3 routing modes', '按工作量、优先原客服、轮询分配。', 'By workload, previous agent first, or round-robin.'],
-  ['globe', 'amber', '3 种界面语言', '3 languages', '简体中文、English、Português，访客也可自选。', '简体中文, English and Português, for visitors too.'],
+  ['globe', 'amber', '3 种语言 + 自动翻译', '3 languages + translation', '简体中文、English、Português，聊天消息可自动互译。', '简体中文, English and Português, with chats translated automatically.'],
   ['shield', 'violet', '3 种角色', '3 roles', '所有者、管理员、客服，权限在服务器端校验。', 'Owner, admin and agent, enforced on the server.'],
 ];
 

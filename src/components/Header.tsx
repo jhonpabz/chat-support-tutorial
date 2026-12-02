@@ -6,7 +6,7 @@ import { Icon, Wrap, cx } from './ui';
 
 const SECTIONS: [string, string, string][] = [
   ['overview', '概览', 'Overview'],
-  ['whats-new', '本次更新', 'What’s new'],
+  ['highlights', '亮点', 'Highlights'],
   ['how-it-works', '工作原理', 'How it works'],
   ['roles', '角色与权限', 'Roles'],
   ['chat', '会话工作台', 'Chat'],

@@ -145,3 +145,14 @@ export interface NewsItem {
   body: Text;
   link: Link;
 }
+
+export interface Spotlight {
+  shot: string;
+  kicker: Text;
+  title: Text;
+  /** May contain `code` spans, like points and note. */
+  body: Text;
+  points: Text[];
+  note: Text;
+  links: [Text, Link][];
+}

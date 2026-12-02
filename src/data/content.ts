@@ -3,7 +3,7 @@ import type { IconName } from "./icons";
 import { L, type Text } from "../lib/i18n";
 import type {
   Route, Value, JourneyStep, DgNode, Diagram, StackItem, TourKey, TourView,
-  RoleKey, Role, MenuGroup, PermKind, MatrixGroup, WhoKey, Feature, NewsItem,
+  RoleKey, Role, MenuGroup, PermKind, MatrixGroup, WhoKey, Feature, NewsItem, Spotlight,
 } from "./types";
 
 export const META: Record<string, [Route, Text]> = {
@@ -50,6 +50,9 @@ export const META: Record<string, [Route, Text]> = {
   'action-notice': ['/‹staff›/inbox', L('操作被拒绝时的提示', 'A refused action, explained')],
   'blocked-chat': ['/‹staff›/inbox', L('已屏蔽访客的会话', 'A blocked visitor’s conversation')],
   'widget-site': ['/', L('网站上的聊天窗口（示例落地页）', 'The chat on a website (sample landing page)')],
+  'translate-chat': ['/‹staff›/inbox', L('自动翻译（客服视角）', 'Automatic translation (agent view)')],
+  'translate-visitor': [L('/chat/tutorial-care', '/chat/tutorial-care-en'), L('自动翻译（访客视角）', 'Automatic translation (visitor view)')],
+  'settings-translation': ['/‹staff›/settings', L('设置 · 常规 · 翻译', 'Settings · General · Translation')],
   login: ['/‹staff›', L('客服登录页', 'Staff sign-in page')],
 };
 
@@ -89,18 +92,37 @@ export const VALUES: Value[] = [
   },
 ];
 
-/** "What's new" cards; each links to the matching tour step or feature. */
+/** The headline feature panel at the top of Highlights. */
+export const SPOTLIGHT: Spotlight = {
+  shot: 'translate-chat',
+  kicker: L('重点功能', 'Headline feature'),
+  title: L('聊天消息自动翻译', 'Automatic chat translation'),
+  body: L('访客用自己的语言提问，客服用自己的语言阅读和回复，双方都不需要切换语言。支持简体中文、English 和 Português 之间互译。', 'Visitors write in their language, agents read and reply in theirs, and nobody has to switch. It works between 简体中文, English and Português.'),
+  points: [
+    L('访客消息自动翻译成每位客服的界面语言，转接给其他同事后也一样。', 'Visitor messages appear in each agent’s own interface language, even after a transfer.'),
+    L('客服回复和自动回复以访客的语言送达；点击「显示译文」可以看到对方收到的内容。', 'Replies and automatic answers reach the visitor in their language; Show translation reveals exactly what they received.'),
+    L('原文始终保留，点击「显示原文」即可查看；聊天记录和导出文件保存的都是原文。', 'The original is always kept, one click away under Show original, and transcripts and exports keep the original.'),
+    L('翻译在您自己的服务器上完成（自托管 LibreTranslate），聊天内容不会发给第三方；内部备注从不翻译。', 'Translation runs on your own server (self-hosted LibreTranslate), so chats never go to a third party, and private notes are never translated.'),
+    L('消息立即送达，不用等翻译；翻译不可用时直接显示原文。', 'Messages arrive at once without waiting for the translation; if translation is unavailable, the original is shown.'),
+  ],
+  note: L('新工作区默认开启（服务器需已安装翻译引擎），所有者或管理员可在「设置 › 常规」中关闭或重新开启。机器翻译可能不够完美；截图中的译文是翻译引擎的真实输出，未经修改。', 'On by default for new workspaces once the server has the translation engine; owners and admins can switch it off or on in Settings › General. Machine translation can be imperfect; the translations in these screenshots are the engine’s real, unedited output.'),
+  links: [
+    [L('查看对话图解', 'See it in a chat'), { tour: 'chat', view: 'translate' }],
+    [L('访客看到的', 'What the visitor sees'), { tour: 'chat', view: 'translate-visitor' }],
+    [L('开启或关闭', 'Turn it on or off'), { module: 'settings', sub: 'settings-translation' }],
+  ],
+};
+
+/** Highlight cards under the spotlight; each links to the matching tour step or feature. */
 export const NEWS: NewsItem[] = [
-  { icon: 'smile', tone: 'amber', title: L('表情选择器', 'Emoji picker'), link: { tour: 'chat', view: 'emoji' },
-    body: L('回复框旁新增笑脸按钮，可从 96 个常用表情中选择，插入到光标位置。默认关闭，由所有者或管理员在「设置 › 聊天工具栏」中按网站开启，访客的聊天窗口也会出现同样的按钮。', 'A smiley button beside the reply box offers 96 common emoji and inserts them at the cursor. It is off by default: an owner or admin turns it on per website in Settings › Chat toolbar, and visitors get the same button.') },
-  { icon: 'ban', tone: 'red', title: L('屏蔽后会话自动结束', 'Blocking now closes the chat'), link: { tour: 'chat', view: 'blocked' },
-    body: L('屏蔽访客或 IP 后，对方进行中的会话会立即结束。列表和标题显示「已屏蔽」，聊天上方的提示条说明由谁屏蔽、何时到期；有权限的成员可以直接解除屏蔽。', 'Blocking a visitor or an IP closes their open conversations at once. The list and header show Blocked, and a banner above the chat says who blocked them and when it expires; people with permission can unblock right there.') },
+  { icon: 'monitor', tone: '', title: L('两种界面，同一套会话', 'Two layouts, one inbox'), link: { tour: 'chat', view: 'inbox' },
+    body: L('熟悉的「经典聊天窗口」继续保留；新的会话工作台增加了「我的 / 排队中 / 未读 / 团队」等筛选、按访客姓名和消息内容搜索，以及访客详情面板。两种界面共享同样的会话、草稿和状态，可以随时切换。', 'The familiar classic chat window is still there, and the new workspace adds filters (Mine, Queued, Unread, Team), search across visitor names and message text, and a visitor details panel. Both share the same chats, drafts and status, so agents can switch at any time.') },
+  { icon: 'ban', tone: 'red', title: L('屏蔽后会话立即结束', 'Blocking ends the chat at once'), link: { tour: 'chat', view: 'blocked' },
+    body: L('屏蔽访客或 IP 后，对方进行中的会话会立即结束，访客无法再发送消息。列表和标题显示「已屏蔽」，聊天上方的提示条说明由谁屏蔽、何时到期；有权限的成员可以直接解除屏蔽。', 'Blocking a visitor or an IP closes their open conversations immediately, and they can no longer write. The list and header show Blocked, a banner above the chat says who blocked them and when it expires, and people with permission can unblock right there.') },
   { icon: 'alert', tone: '', title: L('清楚说明失败原因', 'Clear reasons when something fails'), link: { tour: 'chat', view: 'notice' },
-    body: L('接待、结束或重新打开会话被拒绝时，原因会显示在原位置（例如已达接待上限、已被同事接待、访客已被屏蔽），并给出下一步。其他失败也会说明是网络断开、超时、操作过于频繁还是服务器暂不可用，不再只显示「出错了」。', 'When accepting, closing or reopening a chat is refused, the reason appears right there (for example at capacity, already taken or visitor blocked) with the next step. Other failures say whether you are offline, timed out, going too fast or the server is unavailable, instead of just “Something went wrong”.') },
-  { icon: 'globe', tone: 'green', title: L('落地页与「Support」按钮', 'Landing page with a Support button'), link: { module: 'visitor', sub: 'widget-site' },
-    body: L('网站首页现在是一个可修改的示例落地页，用来推广您的应用：已内置聊天窗口，顶部的「Support」按钮直达访客聊天页。', 'The site’s home page is now an editable sample landing page that promotes your app, with the chat widget built in and a Support button that opens the visitor chat.') },
-  { icon: 'login', tone: 'violet', title: L('新的访问地址', 'New addresses'), link: { module: 'login' },
-    body: L('客服后台改用独立的登录地址（请向管理员索取）。网站首页 `/` 是落地页，`/chat` 是访客聊天页。旧的 `/app/…` 和 `/login` 书签已失效，请及时更新。', 'The staff app now has its own sign-in address (ask your admin for it). The home page `/` is the landing page and `/chat` is the visitor chat. Old `/app/…` and `/login` bookmarks no longer work, so please update them.') },
+    body: L('接待、结束或重新打开会话被拒绝时，原因会显示在原位置（例如已达接待上限、已被同事接待、访客已被屏蔽），并给出下一步。网络断开、超时、操作过于频繁或服务器暂不可用也会分别说明，而不是一句笼统的「出错了」。', 'When accepting, closing or reopening a chat is refused, the reason appears right there (at capacity, already taken, visitor blocked) with the next step. Being offline, a timeout, going too fast or the server being unavailable are each explained too, instead of a vague “Something went wrong”.') },
+  { icon: 'globe', tone: 'amber', title: L('三种语言，浅色或深色', 'Three languages, light or dark'), link: { tour: 'look', view: 'header' },
+    body: L('界面支持简体中文、English 和 Português，默认跟随浏览器语言，客服和访客都可以自选。每位成员还可以单独选择浅色或深色模式。', 'The interface comes in 简体中文, English and Português and follows the browser by default; staff and visitors can each pick their own. Everyone can also choose light or dark mode for themselves.') },
 ];
 
 export const JOURNEY: JourneyStep[] = [
@@ -255,6 +277,22 @@ export const TOURS: Record<TourKey, TourView[]> = {
         { box: 'claim', title: L('点击「接待会话」', 'Click Accept conversation'), body: L('服务器会检查会话上限、在线状态、所属团队，以及访客是否已被屏蔽。', 'The server checks your capacity, your status, your team and whether the visitor is blocked.') },
         { box: 'notice', title: L('看清原因', 'Read the reason'), body: L('提示会写明具体原因：已达接待上限、已被其他客服接待、你当前不是「在线」、会话属于其他团队，或访客已被屏蔽。', 'The notice names the exact reason: at full capacity, already accepted by another agent, you are not Online, the chat belongs to another team, or the visitor is blocked.') },
         { box: 'follow', title: L('按提示处理', 'Take the next step'), body: L('例如点击「查看我的会话」，结束或转接一个会话后再接待。只有重试可能成功时才会显示「重试」。', 'For example, click Show my conversations and close or transfer a chat before taking another. Retry is offered only when it can succeed.') },
+      ] },
+    { group: L('自动翻译', 'Translation'), id: 'translate', shot: 'translate-chat', label: L('客服看到的', 'Agent view'),
+      intro: L('访客 Daniel Wright 用英语咨询，客服王芳看到的是中文；她用中文回复，访客收到的是英文。截图中的译文都是翻译引擎的真实输出，未经修改。', 'Visitor Lucas writes in Portuguese; agent Emma reads it in English, replies in English, and Lucas receives Portuguese. Every translation shown is the engine’s real, unedited output.'),
+      steps: [
+        { box: 'incoming', title: L('用你的语言阅读', 'Read in your language'), body: L('访客消息会自动翻译成你的界面语言，下方注明「译自English」。', 'Visitor messages are translated into your interface language and marked Translated from Português.') },
+        { box: 'original', title: L('随时查看原文', 'Check the original'), body: L('点击「显示原文」查看访客的原话，再点一次切回译文。', 'Click Show original to see exactly what the visitor wrote; click again to switch back.') },
+        { box: 'sent', title: L('用你的语言回复', 'Reply in your language'), body: L('照常输入和发送。访客收到的是译文，你这边保留原文，并注明「已翻译为English发送」。', 'Type and send as usual. The visitor receives a translation; you keep your original, marked Sent translated to Português.') },
+        { box: 'preview', title: L('确认对方收到的内容', 'See what they received'), body: L('点击「显示译文」查看访客收到的文字。机器翻译可能不够完美，金额、日期等关键信息请写得简短清楚。', 'Click Show translation to see the text the visitor got. Machine translation can be imperfect, so keep key details such as prices and dates short and clear.') },
+        { box: 'transcript', title: L('不用等待翻译', 'No waiting'), body: L('消息会立即送达，译文随后自动出现在双方屏幕上；翻译服务不可用时直接显示原文。自动欢迎语本身已按访客语言设置，不会再翻译。', 'Messages are delivered at once and the translation appears on both screens a moment later; if translation is unavailable, the original is shown. The automatic welcome is already written per language, so it is not translated.') },
+      ] },
+    { group: L('自动翻译', 'Translation'), id: 'translate-visitor', shot: 'translate-visitor', label: L('访客看到的', 'Visitor view'),
+      intro: L('同一段对话在访客那一侧：王芳的中文回复以英文显示，聊天页面本身也跟随访客的浏览器语言。', 'The same chat from Lucas’s side: Emma’s English replies arrive in Portuguese, and the chat page itself follows his browser language.'),
+      steps: [
+        { box: 'incoming', title: L('回复以访客的语言显示', 'Replies in the visitor’s language'), body: L('访客的语言在开始会话时确定：访客自选的语言，或浏览器语言。', 'The visitor’s language is set when the chat starts: the language they pick, or their browser’s.') },
+        { box: 'original', title: L('访客也能查看原文', 'The original is there too'), body: L('访客可以点击「Show original」（显示原文）查看客服的原话。', 'Visitors can click Mostrar original (Show original) to read the agent’s own words.') },
+        { box: 'own', title: L('自己的消息保持原样', 'Their own messages stay as written'), body: L('访客看到的是自己写的原文，译文只给客服看。', 'Visitors see their own messages exactly as they wrote them; the translation is for staff.') },
       ] },
     { group: L('回复工具', 'Reply tools'), id: 'quick', shot: 'quick-replies-picker', label: L('快捷回复', 'Quick replies'),
       intro: L('把常用回复保存起来，接待时一键插入。', 'Save the answers you give most often and insert them in one click.'),
@@ -543,10 +581,11 @@ export const FEATURES: Feature[] = [
     summary: L('集中管理被屏蔽的访客和 IP 地址。', 'One place for blocked visitors and IP addresses.'),
     points: [L('屏蔽只撤销、不删除：可按「生效中 / 已过期 / 已撤销」查看历史。', 'Blocks are revoked, never deleted: browse Active, Expired and Revoked.'), L('新的屏蔽（包括 IP 和 CSV 导入）会立即结束被屏蔽访客进行中的会话，并在会话列表中标为「已屏蔽」；撤销屏蔽不会重新打开会话。', 'A new block (including IP blocks and CSV imports) closes the covered visitors’ open conversations at once and marks them Blocked in the inbox; revoking never reopens them.'), L('已屏蔽用户显示访客、已验证用户、负责客服、原因、范围和到期时间；也可以在这里直接屏蔽访客。', 'Blocked users shows the visitor, verified user, responsible agent, reason, scope and expiry; you can block a visitor from here too.'), L('已屏蔽 IP 支持单个地址或网段（IPv4 不宽于 /16，IPv6 不宽于 /32），范围可选当前网站或整个工作区。', 'Blocked IPs takes single addresses or ranges (IPv4 no wider than /16, IPv6 no wider than /32), for one website or the whole workspace.'), L('CSV 批量导入 IP：预览校验后一次性提交，重复提交不会重复创建。', 'Import IPs from CSV: preview, then commit in one go; resubmitting never creates duplicates.')] },
   { id: 'settings', icon: 'gear', name: L('设置', 'Settings'), who: ['owner', 'admin'],
-    subs: [['settings-general', L('常规', 'General')], ['settings-chat', L('聊天窗口', 'Chat window')], ['settings-invitation', L('自动邀请', 'Invitation')], ['settings-toolbar', L('聊天工具栏', 'Toolbar')], ['settings-embed', L('嵌入', 'Embed')], ['settings-runtime', L('运行状态', 'Runtime')]],
+    subs: [['settings-general', L('常规', 'General')], ['settings-translation', L('翻译', 'Translation')], ['settings-chat', L('聊天窗口', 'Chat window')], ['settings-invitation', L('自动邀请', 'Invitation')], ['settings-toolbar', L('聊天工具栏', 'Toolbar')], ['settings-embed', L('嵌入', 'Embed')], ['settings-runtime', L('运行状态', 'Runtime')]],
     summary: L('工作区的聊天默认设置，以及访客看到的聊天窗口外观。', 'Workspace chat defaults and how the chat window looks to visitors.'),
     subPoints: {
       'settings-general': [L('「Esc 关闭聊天窗口」和发送快捷键（Enter 或 Ctrl + Enter）的工作区默认值；成员可在偏好设置中单独调整。', 'Workspace defaults for Esc closing the chat window and the send shortcut (Enter or Ctrl + Enter); people can override them in their preferences.'), L('访客活动保留时长：7 / 30 / 60 天或永久。', 'Visitor activity retention: 7, 30 or 60 days, or forever.'), L('知识库自动回复总开关；配置自托管翻译引擎后，还可以开启自动翻译。', 'The knowledge-base auto-reply switch, and automatic translation once a self-hosted engine is configured.')],
+      'settings-translation': [L('「设置 › 常规」中的「自动翻译聊天消息」开关。只有所有者和管理员可以修改，每次修改都会记录审计。', 'The Translate chat messages automatically switch under Settings › General. Only owners and admins can change it, and every change is audited.'), L('新工作区默认开启，只翻译开启之后发送的消息。服务器需要运行自托管的 LibreTranslate；未配置时开关无法开启。', 'New workspaces start with it on, and only messages sent after it is switched on are translated. The server needs a self-hosted LibreTranslate; without one the switch cannot be turned on.'), L('不翻译的内容：内部备注、自动欢迎语（本身已按语言设置）、附件和文件名，以及超过 2,000 字的消息。', 'Never translated: private notes, the automatic welcome (already set per language), attachments and file names, and messages over 2,000 characters.'), L('简体中文、English、Português 之间互译；中文和葡萄牙语之间经由英语转换，质量可能略低。', 'Works between 简体中文, English and Português; Chinese ↔ Portuguese goes through English, so quality may be a little lower.')],
       'settings-chat': [L('窗口标题、主题色（自动检查对比度）和标志。', 'Window title, accent colour (contrast checked) and logo.'), L('公告、问候语、自动欢迎语，可分别设置中文、English、Português。', 'Announcement, greeting and automatic welcome in Chinese, English and Portuguese.'), L('营业时间与时区、推广卡片、窗口位置（左 / 右）和新消息提示音。', 'Office hours and time zone, promotion card, placement (left or right) and the new-message sound.'), L('右侧实时预览，可切换语言和桌面 / 手机视图；保存后访客才会看到。', 'A live preview with language and desktop or phone views; visitors see changes only after you save.')],
       'settings-invitation': [L('开启后，访客在指定页面停留一段时间（5–600 秒）会看到邀请卡片。', 'When on, visitors who stay on chosen pages for a while (5–600 s) see an invitation card.'), L('设置包含 / 排除的页面路径（支持 `*`）、冷却时间和每次浏览的最多次数。', 'Set included and excluded paths (`*` allowed), a cooldown and a per-visit limit.'), L('只有在营业时间内、且有可以接待的客服时才会显示。', 'It only appears during office hours when an agent can take the chat.')],
       'settings-toolbar': [L('调整聊天工具的顺序、名称和图标。', 'Reorder, rename and choose icons for the chat tools.'), L('关闭「附件」后，服务器也会拒绝新的上传。', 'Turning off attachments also makes the server refuse new uploads.'), L('「表情」默认关闭，可按网站开启，开启后客服和访客的回复框都会出现表情按钮；「插入链接」尚未开放。', 'Emoji is off by default; switch it on per website to give staff and visitors an emoji button. Insert link is not available yet.')],
@@ -556,13 +595,13 @@ export const FEATURES: Feature[] = [
   { id: 'visitor', icon: 'globe', name: L('访客聊天窗口', 'Visitor chat'), who: ['visitor'],
     subs: [['visitor-start', L('开始页', 'Start')], ['visitor-queue', L('排队与留言', 'Queue')], ['visitor-chat', L('对话中', 'Chatting')], ['visitor-mobile', L('手机', 'Phone')], ['widget-site', L('嵌入网站', 'On a website')]],
     summary: L('访客看到的聊天界面，可以独立打开，也可以嵌入您的网站。', 'What visitors see, as its own page or embedded on your website.'),
-    points: [L('访客只需填写名字即可开始，无需注册。', 'Visitors only enter a name to start; no account needed.'), L('显示您设置的标志、问候语、公告，宽屏时还有推广卡片。', 'Shows your logo, greeting and announcement, plus the promotion card on wide screens.'), L('没有客服可以接待时提示排队，并可以「留言」；客服稍后在「离线留言」中跟进。', 'When nobody is free, visitors see the queue and can Leave a message; agents follow up under Offline messages.'), L('关闭窗口不会结束会话；在手机上会自动适配屏幕和键盘。', 'Closing the window never ends the chat, and it adapts to phone screens and keyboards.'), L('访客可以自选界面语言，并自行决定是否分享当前浏览的页面。', 'Visitors choose their language and decide whether to share the page they are on.'), L('开启表情工具后，访客也能在回复框中插入表情。', 'When Emoji is turned on, visitors can add emoji from their reply box too.')],
+    points: [L('访客只需填写名字即可开始，无需注册。', 'Visitors only enter a name to start; no account needed.'), L('显示您设置的标志、问候语、公告，宽屏时还有推广卡片。', 'Shows your logo, greeting and announcement, plus the promotion card on wide screens.'), L('没有客服可以接待时提示排队，并可以「留言」；客服稍后在「离线留言」中跟进。', 'When nobody is free, visitors see the queue and can Leave a message; agents follow up under Offline messages.'), L('关闭窗口不会结束会话；在手机上会自动适配屏幕和键盘。', 'Closing the window never ends the chat, and it adapts to phone screens and keyboards.'), L('访客可以自选界面语言，并自行决定是否分享当前浏览的页面。', 'Visitors choose their language and decide whether to share the page they are on.'), L('开启表情工具后，访客也能在回复框中插入表情。', 'When Emoji is turned on, visitors can add emoji from their reply box too.'), L('开启自动翻译后，客服的回复会以访客的语言显示，访客也可以查看原文。', 'With automatic translation on, agent replies appear in the visitor’s language, and visitors can see the original too.')],
     subPoints: {
       'widget-site': [L('在「设置 › 嵌入」登记网站地址并粘贴代码片段后，网页角落会出现聊天按钮，访客不用离开页面就能聊天。', 'After you list the website under Settings › Embed and paste the snippet, a chat button appears in the corner and visitors chat without leaving the page.'), L('系统自带一个示例落地页（网站首页 `/`），用来推广您的应用：已内置聊天窗口，顶部的「Support」按钮和页面底部的链接会打开完整的访客聊天页 `/chat`。', 'A sample landing page ships at the site’s home page `/` to promote your app: the chat widget is built in, and the Support button at the top and the links at the bottom open the full visitor chat at `/chat`.'), L('落地页的文字以及应用和商店下载链接，可以由运维人员按需修改。', 'Your operator can change the landing page’s text and its app and store links.'), L('聊天窗口可以最小化，关闭不会结束会话；界面语言可以由网页指定，也可以由访客自选。', 'The widget can be minimised and closing it never ends the chat; the language can be set by the page or chosen by the visitor.')],
     } },
   { id: 'login', icon: 'login', name: L('登录', 'Sign in'), who: ['staff'], subs: [['login']],
     summary: L('客服人员的登录页。', 'The staff sign-in page.'),
-    points: [L('登录页在工作区专用的客服后台地址（由管理员提供）；旧的 `/login` 和 `/app/…` 地址已停用。', 'The sign-in page is at your workspace’s own staff address (your admin gives it to you); the old `/login` and `/app/…` addresses no longer work.'), L('填写工作空间、电子邮箱和密码。', 'Enter the workspace, email address and password.'), L('右上角可以切换语言，选择会保存到账号。', 'Change the language at the top right; it is saved to your account.'), L('连续登录失败会被暂时限制，防止暴力破解。', 'Repeated failures are temporarily limited to stop password guessing.'), L('收到邀请或重置链接时，直接打开链接设置密码。', 'Open an invitation or reset link to set your password.')] },
+    points: [L('登录页在工作区专用的客服后台地址，地址由管理员提供。', 'The sign-in page is at your workspace’s own staff address, which your admin gives you.'), L('填写工作空间、电子邮箱和密码。', 'Enter the workspace, email address and password.'), L('右上角可以切换语言，选择会保存到账号。', 'Change the language at the top right; it is saved to your account.'), L('连续登录失败会被暂时限制，防止暴力破解。', 'Repeated failures are temporarily limited to stop password guessing.'), L('收到邀请或重置链接时，直接打开链接设置密码。', 'Open an invitation or reset link to set your password.')] },
 ];
 
 export const FAQ: [Text, Text][] = [
@@ -573,9 +612,10 @@ export const FAQ: [Text, Text][] = [
   [L('屏蔽访客后，会话会怎样？', 'What happens to the chat when I block a visitor?'), L('会话会立即结束，并在列表中标为「已屏蔽」，访客无法再发送消息。聊天上方的提示条显示屏蔽人和到期时间，有权限的成员可以直接解除屏蔽。解除屏蔽或屏蔽到期都不会重新打开这段会话。', 'It closes at once and is marked Blocked in the list, and the visitor can no longer write. A banner above the chat shows who blocked them and when it expires, and people with permission can unblock right there. Neither unblocking nor expiry reopens that conversation.')],
   [L('为什么点击「接待会话」没有成功？', 'Why didn’t Accept conversation work?'), L('聊天上方会显示具体原因：已达接待上限、已被其他客服接待、你当前不是「在线」、会话属于其他团队，或访客已被屏蔽。按提示结束或转接一个会话、切换为「在线」，或请管理员调整团队即可。', 'The reason appears above the chat: you are at full capacity, another agent accepted it first, you are not Online, the chat belongs to another team, or the visitor is blocked. Close or transfer a chat, switch to Online, or ask an admin to adjust your teams.')],
   [L('可以在聊天中使用表情吗？', 'Can we use emoji in chats?'), L('可以。所有者或管理员在「设置 › 聊天工具栏」中为网站开启「表情」后，客服和访客的回复框都会出现表情按钮。未开启时，用键盘输入的表情也能正常发送。', 'Yes. Once an owner or admin turns on Emoji for the website in Settings › Chat toolbar, staff and visitors get an emoji button in the reply box. Emoji typed from a keyboard always work.')],
-  [L('客服后台的登录地址变了吗？', 'Has the staff sign-in address changed?'), L('是的。客服后台现在使用独立的地址，请向管理员索取。网站首页是示例落地页，/chat 是访客聊天页；旧的 /app/… 和 /login 书签已失效。', 'Yes. The staff app now has its own address; ask your admin for it. The home page is the sample landing page and /chat is the visitor chat; old /app/… and /login bookmarks no longer work.')],
+  [L('客服在哪里登录？', 'Where do staff sign in?'), L('在工作区专用的客服后台地址登录，地址由管理员提供。网站首页是示例落地页，/chat 是访客聊天页。', 'At your workspace’s own staff address, which your admin gives you. The site’s home page is the sample landing page and /chat is the visitor chat.')],
   [L('如何把聊天窗口放到我们的网站上？', 'How do we put the chat on our website?'), L('所有者或管理员在「设置 › 嵌入」中登记网站地址，复制代码片段并粘贴到网页中。没有登记的网站无法显示聊天窗口。', 'An owner or admin lists the website under Settings › Embed and pastes the snippet into the pages. Sites that are not listed cannot show the chat.')],
   [L('支持哪些语言？', 'Which languages are supported?'), L('界面支持简体中文、English 和 Português，默认跟随浏览器语言，每位成员和访客都可以手动切换。配置自托管翻译引擎后，还可以自动翻译聊天消息，原文随时可以查看。', 'The interface comes in 简体中文, English and Português, following the browser by default, and anyone can switch. With a self-hosted translation engine, chat messages can also be translated automatically, with the original one click away.')],
+  [L('自动翻译准确吗？聊天内容会发给谁？', 'How accurate is automatic translation, and where does chat text go?'), L('翻译由您服务器上的自托管引擎完成，聊天内容不会发给第三方，内部备注从不翻译。机器翻译可能不够完美，所以原文始终保留，客服和访客都可以点击「显示原文」查看。', 'Translation runs on a self-hosted engine on your own server, so chat text never goes to a third party, and private notes are never translated. Machine translation can be imperfect, which is why the original is always kept and both sides can click Show original.')],
   [L('消息会丢失或重复吗？', 'Can messages get lost or duplicated?'), L('消息保存到数据库后才会显示为「已发送」。网络不稳定时，重试会安全地重新发送同一条消息，不会出现重复；重连后会自动补齐期间的消息。', 'A message shows as Sent only after it is saved. On a shaky network, Retry resends the same message safely without duplicates, and missed messages are fetched after reconnecting.')],
   [L('数据保存在哪里？', 'Where is our data stored?'), L('保存在您自己部署的服务器上（PostgreSQL 数据库）。聊天内容不会发送给第三方服务。', 'On servers you run yourself, in a PostgreSQL database. Chat content is never sent to third-party services.')],
   [L('截图中的数据是真实的吗？', 'Is the data in the screenshots real?'), L('不是。截图来自开发环境中的示例工作区，「暖巢家居」以及其中的人物、订单和联系方式都是虚构的。', 'No. The screenshots come from a sample workspace in a development environment; Cozynest and every person, order and contact in it are fictional.')],
