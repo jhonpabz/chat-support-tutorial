@@ -39,6 +39,30 @@ export function tabClass(selected: boolean) {
   );
 }
 
+/** Segmented control (language, theme, matrix role). */
+export const seg = 'inline-flex gap-0.5 p-[3px] bg-surface-2 border border-line rounded-[10px]';
+export const segButton = (pressed: boolean) => cx(
+  'border-0 text-[13px] font-[650] leading-none min-h-8 px-[9px] xs:px-[11px] rounded-[7px] inline-flex items-center gap-1.5',
+  pressed ? 'bg-surface text-fg shadow-xs' : 'bg-transparent text-muted',
+);
+
+/** Labelled dropdown that replaces rows of tab buttons on phones; add `sm:hidden` (or similar) at the call site. */
+export function ViewPick({ label, value, onChange, className, children }: {
+  label: string; value: string; onChange: (value: string) => void; className?: string; children: ReactNode;
+}) {
+  return (
+    <label className={cx('grid gap-1.5 text-[12.5px] font-bold text-subtle', className)}>
+      <span>{label}</span>
+      <select
+        value={value} onChange={(e) => onChange(e.target.value)}
+        className="w-full min-h-[46px] px-3 border border-line-strong rounded-[10px] bg-surface text-fg text-[15px] font-semibold"
+      >
+        {children}
+      </select>
+    </label>
+  );
+}
+
 /** Pill shape; add a text size (12.5px by default in the original) at the call site. */
 export const pill = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-[650] whitespace-nowrap';
 
@@ -113,7 +137,7 @@ export function Band({ id, alt, className, children }: { id: string; alt?: boole
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className={cx('py-[76px] scroll-mt-[112px] nav:scroll-mt-[76px]', alt && 'bg-surface border-y border-line', className)}
+      className={cx('py-[52px] sm:py-[76px] scroll-mt-[60px] tab:scroll-mt-[112px] nav:scroll-mt-[76px]', alt && 'bg-surface border-y border-line', className)}
     >
       <Wrap>{children}</Wrap>
     </section>
@@ -122,7 +146,7 @@ export function Band({ id, alt, className, children }: { id: string; alt?: boole
 
 export function SectionHead({ id, kicker, title, intro }: { id: string; kicker: string; title: string; intro?: string }) {
   return (
-    <div className="grid gap-2.5 max-w-[780px] mb-[34px]">
+    <div className="grid gap-2.5 max-w-[780px] mb-[26px] sm:mb-[34px]">
       <p className={eyebrow}>{kicker}</p>
       <h2 id={`${id}-title`} className="text-[clamp(25px,3.2vw,34px)] font-[750] tracking-[-0.01em]">{title}</h2>
       {intro && <p className={lead}>{intro}</p>}

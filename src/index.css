@@ -172,6 +172,8 @@
   --breakpoint-xl: 1081px;
   /* The top bar's nav fits on one line from here (it wraps below). */
   --breakpoint-nav: 1280px;
+  --animate-menu-in: menu-in .16s ease-out;
+  @keyframes menu-in { from { opacity: 0; transform: translateY(-6px); } }
 }
 
 /* `en:` styles apply only while the page is in English. */
@@ -209,6 +211,14 @@
   summary { list-style: none; }
   summary::-webkit-details-marker { display: none; }
   dialog::backdrop { background: var(--backdrop); }
+}
+
+/* Overflowing link row: fade the edge that has more links behind it (toggled by src/lib/rows.ts).
+   In the components layer so a utility such as `mask-none` can switch it off. */
+@layer components {
+  .fade-end { mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
+  .fade-start { mask-image: linear-gradient(to right, transparent, #000 32px); }
+  .fade-start.fade-end { mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent); }
 }
 
 @media (prefers-reduced-motion: reduce) {

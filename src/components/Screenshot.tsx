@@ -104,7 +104,7 @@ export function Lightbox({ id, onClose }: { id: string | null; onClose: () => vo
             onClick={() => ref.current?.close()}
             className="border-0 bg-white/14 text-white rounded-lg min-h-[34px] px-3 font-[650] hover:bg-white/24"
           >
-            {t(L('关闭', 'Close'))} <kbd className="bg-transparent text-inherit border-white/35">Esc</kbd>
+            {t(L('关闭', 'Close'))} <kbd className="bg-transparent text-inherit border-white/35 [@media(hover:none)]:hidden">Esc</kbd>
           </button>
         </div>
         <div className="max-h-[86vh] overflow-auto rounded-[10px] bg-surface">

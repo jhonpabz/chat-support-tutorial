@@ -1,8 +1,10 @@
 import { FEATURES, META, WHO } from '../data/content';
 import type { WhoKey } from '../data/types';
-import { useI18n } from '../lib/i18n';
+import { useRef } from 'react';
+import { L, useI18n } from '../lib/i18n';
+import { useEdgeFades } from '../lib/rows';
 import { Caption, Stage, WindowFrame } from './Screenshot';
-import { Band, Checks, Icon, SectionHead, cx, pill, tabClass, tabKeys } from './ui';
+import { Band, Checks, Icon, SectionHead, ViewPick, cx, pill, tabClass, tabKeys } from './ui';
 
 export interface FeatureState { id: string; sub: number }
 
@@ -16,11 +18,14 @@ const WHO_STYLE: Record<WhoKey, string> = {
 };
 
 export function Features({ state, setState }: { state: FeatureState; setState: (next: FeatureState) => void }) {
-  const { t, tx } = useI18n();
+  const { t, tx, lang } = useI18n();
+  const navRef = useRef<HTMLDivElement>(null);
   const f = FEATURES.find((x) => x.id === state.id) ?? FEATURES[0];
   const subIndex = Math.min(state.sub, f.subs.length - 1);
   const sub = f.subs[subIndex];
   const points = f.subPoints?.[sub[0]] ?? f.points ?? [];
+  // Tablets: the feature pills scroll sideways; keep the selected one in view.
+  useEdgeFades(navRef, [f.id, lang], (row) => row.querySelector('[aria-selected="true"]'));
 
   return (
     <Band id="features">
@@ -31,10 +36,16 @@ export function Features({ state, setState }: { state: FeatureState; setState: (
         intro={tx('选择左侧的功能，查看谁可以使用、能做什么，以及真实截图。', 'Pick a feature to see who can use it, what it does and a real screenshot.')}
       />
       <div className="grid grid-cols-1 xl:grid-cols-[250px_minmax(0,1fr)] gap-[30px] items-start">
+        <ViewPick
+          label={t(L('选择功能', 'Choose a feature'))} value={f.id} className="sm:hidden"
+          onChange={(id) => setState({ id, sub: 0 })}
+        >
+          {FEATURES.map((x) => <option key={x.id} value={x.id}>{t(x.name)}</option>)}
+        </ViewPick>
         <div
-          id="fnav" role="tablist" aria-orientation="vertical" aria-label="功能 / Features"
+          ref={navRef} id="fnav" role="tablist" aria-orientation="vertical" aria-label="功能 / Features"
           onKeyDown={(e) => tabKeys(e, '[role="tab"]')}
-          className="flex overflow-x-auto gap-1.5 pb-1 [scrollbar-width:thin] xl:grid xl:gap-0.5 xl:pb-0 xl:overflow-visible xl:sticky xl:top-[88px]"
+          className="hidden sm:flex overflow-x-auto gap-1.5 pb-1 [scrollbar-width:thin] xl:grid xl:gap-0.5 xl:pb-0 xl:overflow-visible xl:sticky xl:top-[88px]"
         >
           {FEATURES.map((x) => {
             const selected = x.id === f.id;

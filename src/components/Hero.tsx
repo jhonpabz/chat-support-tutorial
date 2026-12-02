@@ -21,7 +21,7 @@ export function Hero({ onRoleJump }: { onRoleJump: (role: RoleKey) => void }) {
     ['agent', 'C', '客服', 'Agent'],
   ];
   return (
-    <section id="overview" className="pt-9 pb-12 xs:pt-[60px] xs:pb-[72px] scroll-mt-[112px] nav:scroll-mt-[76px]">
+    <section id="overview" className="pt-9 pb-12 xs:pt-[60px] xs:pb-[72px] scroll-mt-[60px] tab:scroll-mt-[112px] nav:scroll-mt-[76px]">
       <Wrap>
         <div className="grid grid-cols-1 gap-9 items-center lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:gap-[52px]">
           <div>

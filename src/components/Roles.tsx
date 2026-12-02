@@ -1,9 +1,11 @@
 import { MATRIX, MENU, PERM, ROLES } from '../data/content';
 import type { Link, PermKind, RoleKey } from '../data/types';
 import { L, useI18n } from '../lib/i18n';
-import { Avatar, Band, Bold, Icon, Num, Rich, SectionHead, cx, tabKeys } from './ui';
+import { Avatar, Band, Bold, Icon, Num, Rich, SectionHead, cx, seg, segButton, tabKeys } from './ui';
 
 const ROLE_KEYS = Object.keys(ROLES) as RoleKey[];
+/** Matrix role column; on phones only the current role's column shows, sized to its badge. */
+const ROLE_CELL = 'w-[1%] whitespace-nowrap sm:w-[140px] sm:whitespace-normal';
 
 const PERM_STYLE: Record<PermKind, string> = {
   yes: 'bg-success-soft text-success-text',
@@ -124,14 +126,25 @@ export function Roles({ role, setRole, goTo }: { role: RoleKey; setRole: (role: 
         <div className="flex flex-wrap gap-2">
           {(Object.keys(PERM) as PermKind[]).map((k) => <Perm key={k} kind={k} />)}
         </div>
+        {/* Phones show one role column at a time. */}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 w-full text-[13px] font-[650] text-muted sm:hidden">
+          <span>{tx('查看角色', 'Show role')}</span>
+          <div className={seg} role="group" aria-label={t(L('权限对照表显示的角色', 'Role shown in the matrix'))}>
+            {ROLE_KEYS.map((key) => (
+              <button key={key} type="button" aria-pressed={key === role} onClick={() => setRole(key)} className={segButton(key === role)}>
+                {t(ROLES[key].name)}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
       <div className="overflow-x-auto border border-line rounded-lg bg-surface" tabIndex={0} role="region" aria-labelledby="matrix-title">
-        <table className="w-full min-w-[660px] border-collapse text-[14px] [&_th]:px-3.5 [&_th]:py-2.5 [&_td]:px-3.5 [&_td]:py-2.5 [&_th]:border-b [&_td]:border-b [&_th]:border-line [&_td]:border-line [&_th]:text-left [&_td]:text-left [&_th]:align-top [&_td]:align-top [&_tbody_tr:last-child>*]:border-b-0">
+        <table className="w-full min-w-0 sm:min-w-[660px] border-collapse text-[14px] [&_th]:px-3 sm:[&_th]:px-3.5 [&_th]:py-2.5 [&_td]:px-3 sm:[&_td]:px-3.5 [&_td]:py-2.5 [&_th]:border-b [&_td]:border-b [&_th]:border-line [&_td]:border-line [&_th]:text-left [&_td]:text-left [&_th]:align-top [&_td]:align-top [&_tbody_tr:last-child>*]:border-b-0">
           <thead>
             <tr>
               <th scope="col" className="sticky top-0 bg-surface text-[13px] text-muted font-bold">{tx('能力', 'Capability')}</th>
               {ROLE_KEYS.map((key) => (
-                <th key={key} scope="col" className={cx('sticky top-0 w-[140px] text-[13px] font-bold', key === role ? 'bg-primary-soft text-primary-strong' : 'bg-surface text-muted')}>
+                <th key={key} scope="col" className={cx('sticky top-0 text-[13px] font-bold', ROLE_CELL, key === role ? 'bg-primary-soft text-primary-strong' : 'bg-surface text-muted max-sm:hidden')}>
                   {t(ROLES[key].name)}
                 </th>
               ))}
@@ -164,7 +177,7 @@ function MatrixGroupRows({ group, role }: { group: (typeof MATRIX)[number]; role
           {[a, b, c].map((kind, j) => {
             const current = ROLE_KEYS[j] === role;
             return (
-              <td key={j} className={cx('w-[140px]', current && 'bg-primary-soft')}>
+              <td key={j} className={cx(ROLE_CELL, current ? 'bg-primary-soft' : 'max-sm:hidden')}>
                 <Perm kind={kind} inCurrent={current} />
               </td>
             );

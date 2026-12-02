@@ -6,7 +6,7 @@ import { L, useI18n } from '../lib/i18n';
 import { hasVariant } from '../lib/shots';
 import { useTheme } from '../lib/theme';
 import { Caption, Stage, WindowFrame, useShot } from './Screenshot';
-import { Rich, StepButton, btnDefault, btnPrimary, cx, groupLabel, tabClass, tabKeys } from './ui';
+import { Rich, StepButton, ViewPick, btnDefault, btnPrimary, cx, groupLabel, tabClass, tabKeys } from './ui';
 
 export interface TourState { view: number; step: number }
 
@@ -112,7 +112,18 @@ export function Tour({ tour, state, setState }: {
   return (
     <div ref={rootRef} id={`tour-${tour}`}>
       {views.length > 1 && (
-        <div className="flex flex-wrap gap-x-[22px] gap-y-3.5 mb-[22px]" role="tablist" aria-label={t(L('视图', 'Views'))} onKeyDown={(e) => tabKeys(e, '[role="tab"]')}>
+        <ViewPick
+          label={t(L('选择视图', 'Choose a view'))} value={String(state.view)} className="mb-[18px] sm:hidden"
+          onChange={(value) => setState({ view: Number(value), step: 0 })}
+        >
+          {groups.map((g) => {
+            const options = g.items.map((i) => <option key={i} value={i}>{t(views[i].label)}</option>);
+            return g.name ? <optgroup key={g.name} label={g.name}>{options}</optgroup> : options;
+          })}
+        </ViewPick>
+      )}
+      {views.length > 1 && (
+        <div className="hidden sm:flex flex-wrap gap-x-[22px] gap-y-3.5 mb-[22px]" role="tablist" aria-label={t(L('视图', 'Views'))} onKeyDown={(e) => tabKeys(e, '[role="tab"]')}>
           {groups.map((g) => (
             <div key={g.name} className="flex flex-wrap items-center gap-1.5">
               {g.name && <span className={cx(groupLabel, 'mr-0.5')}>{g.name}</span>}
