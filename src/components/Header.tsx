@@ -6,6 +6,7 @@ import { Icon, Wrap, cx } from './ui';
 
 const SECTIONS: [string, string, string][] = [
   ['overview', '概览', 'Overview'],
+  ['whats-new', '本次更新', 'What’s new'],
   ['how-it-works', '工作原理', 'How it works'],
   ['roles', '角色与权限', 'Roles'],
   ['chat', '会话工作台', 'Chat'],
@@ -44,7 +45,7 @@ export function Header({ setLang, setTheme }: { setLang: (lang: Lang) => void; s
   const active = useActiveSection();
   return (
     <header className="sticky top-[env(safe-area-inset-top,0px)] z-20 bg-[color-mix(in_srgb,var(--surface)_90%,transparent)] backdrop-blur-[12px] backdrop-saturate-[1.4] border-b border-line">
-      <Wrap className="flex flex-wrap items-center gap-x-[18px] gap-y-0 min-h-[62px] pt-2 xl:flex-nowrap xl:pt-0">
+      <Wrap className="flex flex-wrap items-center gap-x-[18px] gap-y-0 min-h-[62px] pt-2 nav:flex-nowrap nav:pt-0">
         <a href="#overview" className="flex items-center gap-2.5 text-fg hover:text-fg no-underline flex-none">
           <span className="size-9 rounded-[10px] grid place-items-center bg-primary text-on-primary shadow-xs" aria-hidden="true">
             <Icon name="chat" className="size-[19px]" />
@@ -56,7 +57,7 @@ export function Header({ setLang, setTheme }: { setLang: (lang: Lang) => void; s
         </a>
         <nav
           aria-label="章节 / Sections"
-          className="flex gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden order-3 w-full mt-1.5 pb-2 xl:order-none xl:w-auto xl:m-0 xl:ml-auto xl:pb-0"
+          className="flex gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden order-3 w-full mt-1.5 pb-2 nav:order-none nav:w-auto nav:m-0 nav:ml-auto nav:pb-0"
         >
           {SECTIONS.map(([id, zh, en]) => {
             const current = active === id;
@@ -73,7 +74,7 @@ export function Header({ setLang, setTheme }: { setLang: (lang: Lang) => void; s
             );
           })}
         </nav>
-        <div className="flex items-center gap-2 flex-none ml-auto xl:ml-0">
+        <div className="flex items-center gap-2 flex-none ml-auto nav:ml-0">
           <div className="inline-flex gap-0.5 p-[3px] bg-surface-2 border border-line rounded-[10px]" role="group" aria-label="Language / 语言">
             <button type="button" lang="zh-CN" aria-pressed={lang === 'zh'} onClick={() => setLang('zh')} className={segButton(lang === 'zh')}>中文</button>
             <button type="button" lang="en" aria-pressed={lang === 'en'} onClick={() => setLang('en')} className={segButton(lang === 'en')}>EN</button>

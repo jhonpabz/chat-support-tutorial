@@ -47,6 +47,7 @@ const TONES: Record<Tone, string> = {
   green: 'bg-success-soft text-success',
   violet: 'bg-violet-soft text-violet',
   amber: 'bg-warning-soft text-warning',
+  red: 'bg-danger-soft text-danger-text',
 };
 
 /** `muted` reproduces the original hero facts, where `.fact span` greyed out the untoned icon. */
@@ -107,12 +108,12 @@ export const eyebrow = 'text-[13px] font-bold text-primary en:uppercase en:track
 export const lead = 'text-muted text-[16.5px] max-w-[68ch]';
 export const groupLabel = 'text-[12px] font-bold text-subtle en:uppercase en:tracking-[0.06em] en:text-[11px]';
 
-export function Band({ id, alt, children }: { id: string; alt?: boolean; children: ReactNode }) {
+export function Band({ id, alt, className, children }: { id: string; alt?: boolean; className?: string; children: ReactNode }) {
   return (
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className={cx('py-[76px] scroll-mt-[112px] xl:scroll-mt-[76px]', alt && 'bg-surface border-y border-line')}
+      className={cx('py-[76px] scroll-mt-[112px] nav:scroll-mt-[76px]', alt && 'bg-surface border-y border-line', className)}
     >
       <Wrap>{children}</Wrap>
     </section>

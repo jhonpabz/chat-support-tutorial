@@ -2,7 +2,7 @@ import type { IconName } from './icons';
 import type { Text } from '../lib/i18n';
 
 export type Route = Text;
-export type Tone = '' | 'green' | 'violet' | 'amber';
+export type Tone = '' | 'green' | 'violet' | 'amber' | 'red';
 
 export interface Value {
   icon: IconName;
@@ -135,4 +135,13 @@ export interface Shot {
   w: number;
   h: number;
   boxes?: Record<string, ShotBox>;
+}
+
+export interface NewsItem {
+  icon: IconName;
+  tone: Tone;
+  title: Text;
+  /** May contain `code` spans. */
+  body: Text;
+  link: Link;
 }

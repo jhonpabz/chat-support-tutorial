@@ -4,6 +4,7 @@ import { Features, type FeatureState } from './components/Features';
 import { Header } from './components/Header';
 import { Hero, ValueSection } from './components/Hero';
 import { HowItWorks } from './components/HowItWorks';
+import { NewsSection } from './components/News';
 import { Roles } from './components/Roles';
 import { Lightbox, LightboxContext } from './components/Screenshot';
 import { AgentsSection, AppearanceSection, ChatSection, FaqSection, Footer } from './components/Sections';
@@ -47,7 +48,7 @@ export default function App() {
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }, []);
 
-  /** "See it on screen" links from the role tasks. */
+  /** "See it on screen" links from the role tasks and the What's new cards. */
   const goTo = (link: Link) => {
     if ('tour' in link) {
       const index = Math.max(TOURS[link.tour].findIndex((v) => v.id === link.view), 0);
@@ -76,6 +77,7 @@ export default function App() {
           <Header setLang={setLang} setTheme={setTheme} />
           <main>
             <Hero onRoleJump={jumpToRole} />
+            <NewsSection goTo={goTo} />
             <ValueSection />
             <HowItWorks />
             <Roles role={role} setRole={setRole} goTo={goTo} />

@@ -68,11 +68,12 @@ export function ChatSection({ tours, setTour }: TourProps) {
           <p className="text-[13px] text-muted">{tx('使用输入法组字时按 Enter 只确认文字，不会发送。', 'While an IME is composing, Enter only confirms the characters and never sends.')}</p>
         </Card>
         <Card>
-          <h3 className={cardTitle}>{tx('网络中断时', 'If the connection drops')}</h3>
+          <h3 className={cardTitle}>{tx('网络中断或操作失败时', 'If the connection drops or something fails')}</h3>
           <div className="grid gap-2.5">
             <Row label={<span className={refPill}><Dot kind="away" />{tx('正在重连…', 'Reconnecting…')}</span>}>{tx('页面提示「连接已中断，草稿已保留」并自动重试。', 'The page says the connection was interrupted, keeps your draft and retries.')}</Row>
             <Row label={<span className={refPill}>{tx('重试', 'Retry')}</span>}>{tx('未确认的消息可安全重试，服务器只会保存一份。', 'Unconfirmed messages can be retried safely; the server stores one copy.')}</Row>
             <Row label={<span className={refPill}><Dot kind="online" />{tx('已连接', 'Connected')}</span>}>{tx('重连后自动补齐期间的新消息。', 'Messages sent meanwhile are fetched after reconnecting.')}</Row>
+            <Row label={<span className={refPill}>{tx('说明原因', 'Reason shown')}</span>}>{tx('操作失败时会说明原因：网络断开、请求超时、操作过于频繁（并提示需等待多久）或服务器暂不可用。「重试」只重复失败的那一步；页面加载在恢复联网后自动重试。', 'When something fails, the message says why: offline, timed out, too many requests (with how long to wait) or the server is unavailable. Try again repeats only the step that failed, and pages reload by themselves once you are back online.')}</Row>
           </div>
         </Card>
       </div>
@@ -167,7 +168,7 @@ export function Footer() {
   const { lang, tx } = useI18n();
   const date = GENERATED_AT ? new Date(GENERATED_AT) : null;
   const shotDate = date && !Number.isNaN(date.getTime())
-    ? `· ${tx('截图更新于', 'Screenshots captured')} ${date.toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`
+    ? `· ${tx('截图更新于', 'Screenshots updated')}${date.toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`
     : '';
   return (
     <footer className="pt-10 pb-8 border-t border-line text-subtle text-[13px]">
@@ -175,8 +176,8 @@ export function Footer() {
         <div className="grid grid-cols-1 tab:grid-cols-[minmax(0,1fr)_auto] gap-x-14 gap-y-6 items-start">
           <div className="grid gap-2.5 max-w-[82ch]">
             <p><strong className="text-fg">{tx('在线客服 · 产品使用教程', 'Chat Support · Product guide')}</strong> <span>{shotDate}</span></p>
-            <p>{tx('截图来自开发版本中的示例工作区：「暖巢家居」及其中的人物、订单和联系方式均为虚构，邮箱使用保留域名 .example，IP 地址使用文档专用网段。', 'Screenshots come from a sample workspace in the development build. "Cozynest" and every person, order and contact in it are fictional; e-mail addresses use the reserved .example domain and IP addresses come from documentation ranges.')}</p>
-            <p>{tx('本教程描述 2026 年 11 月的版本。仍在开发中的功能包括：PDF 与文本附件、表情和链接工具、审计日志页面、所有权转移，以及数据永久删除。', 'This guide describes the November 2026 build. Still in development: PDF and text attachments, the emoji and link tools, an audit log page, ownership transfer and permanent data deletion.')}</p>
+            <p>{tx('截图来自开发版本中的示例工作区：「暖巢家居」及其中的人物、订单和联系方式均为虚构，邮箱使用保留域名 .example，IP 地址使用文档专用网段。「Landing Page Here」是系统自带的示例落地页。', 'Screenshots come from a sample workspace in the development build. "Cozynest" and every person, order and contact in it are fictional; e-mail addresses use the reserved .example domain and IP addresses come from documentation ranges. "Landing Page Here" is the sample landing page that ships with the app.')}</p>
+            <p>{tx('本教程描述 2026 年 12 月的版本。仍在开发中的功能包括：PDF 与文本附件、插入链接工具、审计日志页面、所有权转移，以及数据永久删除。', 'This guide describes the December 2026 build. Still in development: PDF and text attachments, the insert-link tool, an audit log page, ownership transfer and permanent data deletion.')}</p>
           </div>
           <aside className="flex items-center gap-[11px] py-2 pr-4 pl-[9px] border border-line rounded-full bg-surface shadow-xs justify-self-start tab:justify-self-auto" aria-label="开发者 / Developer">
             <img
