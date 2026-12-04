@@ -61,7 +61,7 @@ export interface StackItem {
   points: Text[];
 }
 
-export type TourKey = 'chat' | 'agents' | 'look';
+export type TourKey = 'chat' | 'agents' | 'setup' | 'look';
 
 export interface TourStep {
   box: string;
@@ -74,6 +74,8 @@ export interface TourView {
   id: string;
   shot: string;
   label: Text;
+  /** Added or redesigned in this update: the tab gets a New badge. */
+  isNew?: boolean;
   intro: Text;
   steps: TourStep[];
 }
@@ -123,6 +125,8 @@ export interface Feature {
   name: Text;
   who: WhoKey[];
   subs: [string, Text?][];
+  /** "See it step by step" link to the matching tour. */
+  link?: Link;
   summary: Text;
   points?: Text[];
   subPoints?: Record<string, Text[]>;
@@ -140,6 +144,8 @@ export interface Shot {
 export interface NewsItem {
   icon: IconName;
   tone: Tone;
+  /** New in this update: the card gets a New badge. */
+  isNew?: boolean;
   title: Text;
   /** May contain `code` spans. */
   body: Text;

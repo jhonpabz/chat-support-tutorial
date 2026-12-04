@@ -1,7 +1,7 @@
 import { MATRIX, MENU, PERM, ROLES } from '../data/content';
 import type { Link, PermKind, RoleKey } from '../data/types';
 import { L, useI18n } from '../lib/i18n';
-import { Avatar, Band, Bold, Icon, Num, Rich, SectionHead, cx, seg, segButton, tabKeys } from './ui';
+import { Avatar, Band, Bold, Icon, LinkButton, Num, Rich, SectionHead, cx, seg, segButton, tabKeys } from './ui';
 
 const ROLE_KEYS = Object.keys(ROLES) as RoleKey[];
 /** Matrix role column; on phones only the current role's column shows, sized to its badge. */
@@ -109,12 +109,7 @@ export function Roles({ role, setRole, goTo }: { role: RoleKey; setRole: (role: 
                 {task.example && (
                   <p className="text-[13.5px] bg-surface-2 rounded-[10px] px-3 py-2.5 text-muted"><Bold text={task.example} /></p>
                 )}
-                <button
-                  type="button" onClick={() => goTo(task.link)}
-                  className="justify-self-start inline-flex items-center gap-1.5 text-[13.5px] font-[650] bg-transparent border-0 p-0 text-primary"
-                >
-                  {tx('查看图解', 'See it on screen')}<Icon name="arrow" className="size-[15px]" />
-                </button>
+                <LinkButton label={L('查看图解', 'See it on screen')} link={task.link} goTo={goTo} />
               </div>
             </details>
           ))}

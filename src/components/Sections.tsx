@@ -1,11 +1,11 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { FAQ } from '../data/content';
 import type { TourKey } from '../data/types';
 import { useI18n } from '../lib/i18n';
 import { GENERATED_AT } from '../lib/shots';
 import { Compare } from './Screenshot';
 import { Tour, type TourState } from './Tour';
-import { Band, Card, Icon, SectionHead, Wrap, cx, pill } from './ui';
+import { Band, Card, Icon, SectionHead, Wrap, cx, pill, tapPad } from './ui';
 
 interface TourProps {
   tours: Record<TourKey, TourState>;
@@ -128,10 +128,72 @@ export function AgentsSection({ tours, setTour }: TourProps) {
   );
 }
 
+export function SetupSection({ tours, setTour }: TourProps) {
+  const { lang, tx } = useI18n();
+  const en = lang === 'en';
+  const attr = (name: ReactNode) => <span><code>{name}</code></span>;
+  const label = (zh: string, enText: string) => <span className={refPill}>{tx(zh, enText)}</span>;
+  return (
+    <Band id="setup">
+      <SectionHead
+        id="setup"
+        kicker={tx('重点功能 · 配置', 'Highlight · Setup')}
+        title={tx('知识库与网站接入：标准答案、聊天按钮与嵌入', 'Knowledge base and your website: answers, chat button and embed')}
+        intro={tx('所有者和管理员在这里整理团队的标准答案，并决定聊天窗口在您网站上的样子和位置。标有「新」的视图是本次更新新增或改版的界面。', 'Owners and admins keep the team’s standard answers here and decide how the chat looks and where it sits on your website. Views marked New were added or redesigned in this update.')}
+      />
+      <Tour tour="setup" state={tours.setup} setState={(next) => setTour('setup', next)} />
+      <div className={refGrid}>
+        <Card>
+          <h3 className={cardTitle}>{tx('嵌入代码可选属性', 'Optional embed attributes')}</h3>
+          <div className="grid gap-2.5">
+            <Row label={attr('data-locale')}>
+              {en
+                ? <>Fixes the language: <code>en</code>, <code>zh-CN</code> or <code>pt</code>; otherwise visitors choose.</>
+                : <>固定界面语言：<code>en</code>、<code>zh-CN</code> 或 <code>pt</code>；不填时由访客自选。</>}
+            </Row>
+            <Row label={attr('data-position')}>
+              {en
+                ? <><code>left</code> or <code>right</code>; wins over the Placement setting.</>
+                : <><code>left</code> 或 <code>right</code>，优先于「挂件位置」设置。</>}
+            </Row>
+            <Row label={attr('data-container')}>
+              {en
+                ? <>Uses another container on this page; <code>""</code> forces the window corner.</>
+                : <>在这一页改用其他容器；填 <code>""</code> 则固定在窗口角落。</>}
+            </Row>
+            <Row label={<span><code>data-offset-x</code> / <code>-y</code></span>}>
+              {tx('这一页的额外间距（0–200 px）。', 'Extra spacing on this page (0–200 px).')}
+            </Row>
+          </div>
+          <p className="text-[13px] text-muted">{tx('属性只影响所在的页面，其他页面继续使用「设置 › 嵌入」中的值。', 'Attributes only affect their own page; other pages keep the values from Settings › Embed.')}</p>
+        </Card>
+        <Card>
+          <h3 className={cardTitle}>{tx('聊天按钮图片', 'Chat button image')}</h3>
+          <div className="grid gap-2.5">
+            <Row label={label('格式', 'Format')}>{tx('PNG、JPEG 或 WebP，最大 512 KB；不支持 SVG。服务器会校验文件结构。', 'PNG, JPEG or WebP up to 512 KB; never SVG. The server checks the file structure.')}</Row>
+            <Row label={label('外观', 'Look')}>{tx('以圆形显示，正方形图片效果最佳；透明区域显示主题色。', 'Shown as a circle, so square images work best; transparent areas show the accent colour.')}</Row>
+            <Row label={label('生效', 'When')}>{tx('上传、更换或移除图片立即生效；按钮样式的选择在保存后生效。', 'Uploading, replacing or removing applies at once; the style choice applies when you save.')}</Row>
+            <Row label={label('没有图片', 'No image')}>{tx('选了「自定义图片」但还没上传时，访客看到默认图标。', 'If Custom image is chosen but nothing is uploaded, visitors see the default icon.')}</Row>
+          </div>
+        </Card>
+        <Card>
+          <h3 className={cardTitle}>{tx('按钮贴着页面容器时', 'When the button is pinned to a container')}</h3>
+          <div className="grid gap-2.5">
+            <Row label={label('对齐', 'Edge')}>{tx('与容器的右边缘对齐（挂件位置为左下角时对齐左边缘），始终停在窗口底部。', 'Lines up with the container’s right edge (left edge when placed bottom left) and always stays at the bottom of the window.')}</Row>
+            <Row label={label('打开后', 'Open')}>{tx('容器窄于 480 px 时，聊天窗口会填满容器。', 'The open chat fills a container narrower than 480 px.')}</Row>
+            <Row label={label('跟随', 'Follows')}>{tx('窗口缩放、横向滚动、容器尺寸变化，或容器稍后才出现，按钮都会自动跟随。', 'Follows resizing, horizontal scrolling, container size changes and a container that appears later.')}</Row>
+            <Row label={label('找不到', 'Missing')}>{tx('页面上没有该元素时，这一页的按钮回到窗口角落。', 'If a page has no such element, the button uses the window corner there.')}</Row>
+          </div>
+        </Card>
+      </div>
+    </Band>
+  );
+}
+
 export function AppearanceSection({ tours, setTour }: TourProps) {
   const { tx } = useI18n();
   return (
-    <Band id="appearance" alt>
+    <Band id="appearance">
       <SectionHead
         id="appearance"
         kicker={tx('个性化', 'Personal settings')}
@@ -147,11 +209,11 @@ export function AppearanceSection({ tours, setTour }: TourProps) {
 export function FaqSection() {
   const { t, tx } = useI18n();
   return (
-    <Band id="faq">
+    <Band id="faq" alt>
       <SectionHead id="faq" kicker={tx('常见问题', 'FAQ')} title={tx('大家常问的问题', 'Questions people ask')} />
       <div className="grid gap-2.5 max-w-[900px]">
         {FAQ.map(([q, a], i) => (
-          <details key={i} className="group border border-line rounded-lg bg-surface">
+          <details key={i} className="group border border-line rounded-lg bg-bg">
             <summary className="cursor-pointer flex gap-3 items-center px-[18px] py-[15px] font-[650]">
               {t(q)}
               <Icon name="chev" className="ml-auto size-4 text-subtle transition-transform duration-200 flex-none group-open:rotate-180" />
@@ -161,6 +223,43 @@ export function FaqSection() {
         ))}
       </div>
     </Band>
+  );
+}
+
+/**
+ * Phones only (the section links are inside the Menu there): a round button back to the top. It appears once
+ * you are a couple of screens down and scrolling up, and hides while you read on, so it never sits on content.
+ */
+export function BackToTop() {
+  const { tx } = useI18n();
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    let last = scrollY;
+    const update = () => {
+      const delta = scrollY - last;
+      if (Math.abs(delta) < 6) return;
+      setVisible(delta < 0 && scrollY > innerHeight * 2);
+      last = scrollY;
+    };
+    addEventListener('scroll', update, { passive: true });
+    return () => removeEventListener('scroll', update);
+  }, []);
+  return (
+    <button
+      type="button" aria-label={tx('回到顶部', 'Back to top')} tabIndex={visible ? 0 : -1} aria-hidden={!visible}
+      onClick={() => {
+        scrollTo({ top: 0 });
+        document.querySelector<HTMLElement>('header a')?.focus({ preventScroll: true });
+      }}
+      className={cx(
+        'fixed z-[15] right-[max(16px,env(safe-area-inset-right,0px))] bottom-[calc(16px+env(safe-area-inset-bottom,0px))] tab:hidden',
+        'size-12 rounded-full grid place-items-center border border-line-strong bg-surface text-fg shadow-lg',
+        'transition-[opacity,translate] duration-200',
+        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 pointer-events-none',
+      )}
+    >
+      <Icon name="up" className="size-5" />
+    </button>
   );
 }
 
@@ -176,7 +275,7 @@ export function Footer() {
         <div className="grid grid-cols-1 tab:grid-cols-[minmax(0,1fr)_auto] gap-x-14 gap-y-6 items-start">
           <div className="grid gap-2.5 max-w-[82ch]">
             <p><strong className="text-fg">{tx('在线客服 · 产品使用教程', 'Chat Support · Product guide')}</strong> <span>{shotDate}</span></p>
-            <p>{tx('截图来自开发版本中的示例工作区：「暖巢家居」及其中的人物、订单和联系方式均为虚构，邮箱使用保留域名 .example，IP 地址使用文档专用网段。「Landing Page Here」是系统自带的示例落地页。', 'Screenshots come from a sample workspace in the development build. "Cozynest" and every person, order and contact in it are fictional; e-mail addresses use the reserved .example domain and IP addresses come from documentation ranges. "Landing Page Here" is the sample landing page that ships with the app.')}</p>
+            <p>{tx('截图来自开发版本中的示例工作区：「暖巢家居」及其中的人物、订单和联系方式均为虚构，邮箱使用保留域名 .example，IP 地址使用文档专用网段。「Landing Page Here」是系统自带的示例落地页；「暖巢家居 · 手机版商城」是为本教程制作的示例网页，用来演示真实的聊天窗口嵌入效果。', 'Screenshots come from a sample workspace in the development build. "Cozynest" and every person, order and contact in it are fictional; e-mail addresses use the reserved .example domain and IP addresses come from documentation ranges. "Landing Page Here" is the sample landing page that ships with the app, and the "Cozynest mobile store" is a sample page made for this guide to show the real chat widget embedded.')}</p>
             <p>{tx('本教程描述 2026 年 12 月的版本。仍在开发中的功能包括：PDF 与文本附件、插入链接工具、审计日志页面、所有权转移，以及数据永久删除。', 'This guide describes the December 2026 build. Still in development: PDF and text attachments, the insert-link tool, an audit log page, ownership transfer and permanent data deletion.')}</p>
           </div>
           <aside className="flex items-center gap-[11px] py-2 pr-4 pl-[9px] border border-line rounded-full bg-surface shadow-xs justify-self-start tab:justify-self-auto" aria-label="开发者 / Developer">
@@ -191,7 +290,7 @@ export function Footer() {
         </div>
         <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 mt-7 pt-[18px] border-t border-line">
           <p>{tx('© 2026 在线客服。保留所有权利。', '© 2026 Chat Support. All rights reserved.')}</p>
-          <a href="#overview" className="inline-flex items-center gap-1.5 font-[650] no-underline">
+          <a href="#overview" className={cx('inline-flex items-center gap-1.5 font-[650] no-underline', tapPad)}>
             {tx('回到顶部', 'Back to top')}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-3.5">
               <path d="M12 19V5M6 11l6-6 6 6" />

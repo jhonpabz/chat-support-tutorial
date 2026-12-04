@@ -3,7 +3,7 @@ import type { IconName } from '../data/icons';
 import type { RoleKey, Tone } from '../data/types';
 import { useI18n } from '../lib/i18n';
 import { Compare } from './Screenshot';
-import { Avatar, Band, Checks, Icon, IconBadge, SectionHead, Wrap, btnDefault, btnPrimary, eyebrow, lead } from './ui';
+import { Avatar, Band, Checks, Icon, IconBadge, SectionHead, Wrap, btnDefault, btnPrimary, cx, eyebrow, lead, tapPad } from './ui';
 
 const FACTS: [IconName, Tone, string, string, string, string][] = [
   ['zap', '', '实时同步', 'Real time', '消息即时推送，断线重连后自动补齐。', 'Messages arrive instantly and catch up after a reconnect.'],
@@ -42,7 +42,7 @@ export function Hero({ onRoleJump }: { onRoleJump: (role: RoleKey) => void }) {
               {roles.map(([key, initial, zh, en]) => (
                 <button
                   key={key} type="button" onClick={() => onRoleJump(key)}
-                  className="border border-line bg-surface rounded-full py-1 pr-3 pl-1.5 inline-flex items-center gap-[7px] font-semibold text-fg hover:border-primary-border hover:bg-primary-soft"
+                  className="border border-line bg-surface rounded-full py-1 pr-3 pl-1.5 pointer-coarse:min-h-10 pointer-coarse:pl-2 inline-flex items-center gap-[7px] font-semibold text-fg hover:border-primary-border hover:bg-primary-soft"
                 >
                   <Avatar role={key} small>{initial}</Avatar>{tx(zh, en)}
                 </button>
@@ -92,7 +92,7 @@ export function ValueSection() {
         ))}
       </div>
       <p className="mt-6">
-        <a href="#how-it-works" className="inline-flex items-center gap-1.5 font-[650] text-[14.5px] no-underline">
+        <a href="#how-it-works" className={cx('inline-flex items-center gap-1.5 font-[650] text-[14.5px] no-underline', tapPad)}>
           {tx('了解背后的技术和消息路线', 'See the technology behind it')}<Icon name="down" className="size-4" />
         </a>
       </p>

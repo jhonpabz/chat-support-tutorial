@@ -1,9 +1,17 @@
 import type { ReactNode } from 'react';
 import { ICON, type IconName } from '../data/icons';
-import type { Tone } from '../data/types';
+import type { Link, Tone } from '../data/types';
 import { useI18n, type Text } from '../lib/i18n';
 
 export const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
+
+/*
+ * Touch screens get larger tap areas (about 40px) without changing the layout:
+ * - `tapPad` for text links: vertical padding cancelled by a negative margin;
+ * - `tapArea` for small icon buttons: an invisible ::before that reaches 8px past each edge.
+ */
+export const tapPad = 'pointer-coarse:py-2.5 pointer-coarse:-my-2.5';
+export const tapArea = 'pointer-coarse:before:absolute pointer-coarse:before:-inset-2';
 
 export function Icon({ name, className, strokeWidth = 2 }: { name: IconName; className?: string; strokeWidth?: number }) {
   return (
@@ -34,15 +42,45 @@ export const btnPrimary = `${btn} border-primary bg-primary text-on-primary hove
 
 export function tabClass(selected: boolean) {
   return cx(
-    'min-h-[34px] px-[13px] rounded-full border text-[13.5px] font-semibold',
+    'inline-flex items-center gap-1.5 min-h-[34px] pointer-coarse:min-h-10 px-[13px] rounded-full border text-[13.5px] font-semibold',
     selected ? 'bg-fg border-fg text-bg' : 'border-line bg-surface text-muted hover:text-fg hover:border-line-strong',
+  );
+}
+
+/** "New in this update" marker on tour tabs, feature tabs and highlight cards; `inverted` inside a selected tab. */
+export function NewBadge({ inverted, className }: { inverted?: boolean; className?: string }) {
+  const { tx } = useI18n();
+  return (
+    <span
+      className={cx(
+        'text-[10.5px] font-extrabold leading-none px-1.5 py-[3px] rounded-full border',
+        'en:uppercase en:tracking-[0.05em] en:text-[9.5px]',
+        inverted ? 'bg-bg text-fg border-transparent' : 'bg-warning-soft text-warning-text border-[color-mix(in_srgb,var(--warning)_35%,transparent)]',
+        className,
+      )}
+    >
+      {tx('新', 'New')}
+    </span>
+  );
+}
+
+/** Text link with an arrow that jumps to a tour view or feature ("See it on screen"). */
+export function LinkButton({ label, link, goTo }: { label: Text; link: Link; goTo: (link: Link) => void }) {
+  const { t } = useI18n();
+  return (
+    <button
+      type="button" onClick={() => goTo(link)}
+      className={cx('self-start justify-self-start inline-flex items-center gap-1.5 text-[13.5px] font-[650] bg-transparent border-0 p-0 text-primary', tapPad)}
+    >
+      {t(label)}<Icon name="arrow" className="size-[15px]" />
+    </button>
   );
 }
 
 /** Segmented control (language, theme, matrix role). */
 export const seg = 'inline-flex gap-0.5 p-[3px] bg-surface-2 border border-line rounded-[10px]';
 export const segButton = (pressed: boolean) => cx(
-  'border-0 text-[13px] font-[650] leading-none min-h-8 px-[9px] xs:px-[11px] rounded-[7px] inline-flex items-center gap-1.5',
+  'border-0 text-[13px] font-[650] leading-none min-h-8 pointer-coarse:min-h-10 pointer-coarse:min-w-10 justify-center px-[9px] max-[359px]:px-2 xs:px-[11px] rounded-[7px] inline-flex items-center gap-1.5',
   pressed ? 'bg-surface text-fg shadow-xs' : 'bg-transparent text-muted',
 );
 

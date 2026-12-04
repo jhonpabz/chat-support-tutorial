@@ -7,7 +7,7 @@ import { HowItWorks } from './components/HowItWorks';
 import { NewsSection } from './components/News';
 import { Roles } from './components/Roles';
 import { Lightbox, LightboxContext } from './components/Screenshot';
-import { AgentsSection, AppearanceSection, ChatSection, FaqSection, Footer } from './components/Sections';
+import { AgentsSection, AppearanceSection, BackToTop, ChatSection, FaqSection, Footer, SetupSection } from './components/Sections';
 import type { TourState } from './components/Tour';
 import { FEATURES, TOURS } from './data/content';
 import type { Link, RoleKey, TourKey } from './data/types';
@@ -29,6 +29,7 @@ export default function App() {
   const [tours, setTours] = useState<Record<TourKey, TourState>>({
     chat: { view: 0, step: 0 },
     agents: { view: 0, step: 0 },
+    setup: { view: 0, step: 0 },
     look: { view: 0, step: 0 },
   });
   const [zoom, setZoom] = useState<string | null>(null);
@@ -47,7 +48,7 @@ export default function App() {
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   }, []);
 
-  /** "See it on screen" links from the role tasks and the Highlights section. */
+  /** "See it on screen" links from the role tasks, the Highlights section and the feature panels. */
   const goTo = (link: Link) => {
     if ('tour' in link) {
       const index = Math.max(TOURS[link.tour].findIndex((v) => v.id === link.view), 0);
@@ -82,11 +83,13 @@ export default function App() {
             <Roles role={role} setRole={setRole} goTo={goTo} />
             <ChatSection tours={tours} setTour={setTour} />
             <AgentsSection tours={tours} setTour={setTour} />
-            <Features state={feature} setState={setFeature} />
+            <SetupSection tours={tours} setTour={setTour} />
+            <Features state={feature} setState={setFeature} goTo={goTo} />
             <AppearanceSection tours={tours} setTour={setTour} />
             <FaqSection />
           </main>
           <Footer />
+          <BackToTop />
           <Lightbox id={zoom} onClose={() => setZoom(null)} />
         </LightboxContext.Provider>
       </ThemeContext.Provider>

@@ -1,9 +1,9 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import { META } from '../data/content';
 import { L, useI18n } from '../lib/i18n';
 import { getShot } from '../lib/shots';
 import { useTheme } from '../lib/theme';
-import { Icon, cx } from './ui';
+import { Icon, cx, tapArea } from './ui';
 
 export const LightboxContext = createContext<(id: string) => void>(() => {});
 export const useLightbox = () => useContext(LightboxContext);
@@ -31,7 +31,7 @@ export function WindowFrame({ id, children }: { id: string; children: ReactNode 
           type="button"
           onClick={() => open(id)}
           aria-label={t(L('放大截图', 'Enlarge screenshot'))}
-          className="flex-none bg-transparent text-subtle size-[26px] rounded-md grid place-items-center hover:bg-surface-3 hover:text-fg"
+          className={cx('relative flex-none bg-transparent text-subtle size-[26px] rounded-md grid place-items-center hover:bg-surface-3 hover:text-fg', tapArea)}
         >
           <Icon name="zoom" className="size-[15px]" />
         </button>
@@ -41,12 +41,29 @@ export function WindowFrame({ id, children }: { id: string; children: ReactNode 
   );
 }
 
-/** The screenshot itself; `overlay` (spotlight + markers) is drawn on landscape shots only. */
-export function Stage({ id, overlay, stageRef }: { id: string; overlay?: ReactNode; stageRef?: Ref<HTMLDivElement> }) {
+export interface StageZoom { z: number; x: number; y: number }
+
+/**
+ * The screenshot itself. On landscape shots only:
+ * - `overlay` is drawn on the image and moves with `zoom` (scale `z`, then shift by x / y pixels);
+ * - `hud` sits above it unscaled (markers whose positions already include the zoom);
+ * - `onSwipe` turns a horizontal swipe into the next (1) or previous (-1) step.
+ */
+export function Stage({ id, overlay, hud, zoom, onSwipe, stageRef }: {
+  id: string;
+  overlay?: ReactNode;
+  hud?: ReactNode;
+  zoom?: StageZoom | null;
+  onSwipe?: (direction: 1 | -1) => void;
+  stageRef?: Ref<HTMLDivElement>;
+}) {
   const { t } = useI18n();
   const open = useLightbox();
   const image = useShot(id);
   const meta = META[id] || ['', ''];
+  const start = useRef<{ x: number; y: number; id: number } | null>(null);
+  /** When the last swipe ended: a click right after it belongs to the swipe, not a request to enlarge. */
+  const swipedAt = useRef(0);
   if (!image) {
     return (
       <div className="relative overflow-hidden bg-surface-2">
@@ -57,36 +74,90 @@ export function Stage({ id, overlay, stageRef }: { id: string; overlay?: ReactNo
     );
   }
   const mobile = image.w < image.h;
+  const img = (
+    <img
+      src={image.src} width={image.w} height={image.h} alt={t(meta[1])} decoding="async" loading="lazy"
+      onClick={() => { if (performance.now() - swipedAt.current > 400) open(id); }}
+      className={cx(
+        'block h-auto cursor-zoom-in',
+        mobile ? 'w-[min(300px,70%)] rounded-[18px] border border-line-strong shadow-sm' : 'w-full',
+      )}
+    />
+  );
+  // Touch and pen only: a mouse drag over the screenshot should not change steps.
+  const swipe = onSwipe && {
+    onPointerDown: (event: React.PointerEvent) => {
+      if (event.pointerType === 'mouse') return;
+      start.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    },
+    onPointerUp: (event: React.PointerEvent) => {
+      const s = start.current;
+      start.current = null;
+      if (!s || s.id !== event.pointerId) return;
+      const dx = event.clientX - s.x;
+      const dy = event.clientY - s.y;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        swipedAt.current = performance.now();
+        onSwipe(dx < 0 ? 1 : -1);
+      }
+    },
+    onPointerCancel: () => { start.current = null; },
+  };
   return (
-    <div ref={stageRef} className={cx('relative overflow-hidden bg-surface-2', mobile && 'flex justify-center py-[18px]')}>
-      <img
-        src={image.src} width={image.w} height={image.h} alt={t(meta[1])} decoding="async"
-        onClick={() => open(id)}
-        className={cx(
-          'block h-auto cursor-zoom-in',
-          mobile ? 'w-[min(300px,70%)] rounded-[18px] border border-line-strong shadow-sm' : 'w-full',
-        )}
-      />
-      {!mobile && overlay}
+    <div
+      ref={stageRef} {...swipe}
+      className={cx(
+        'relative overflow-hidden bg-surface-2', mobile && 'flex justify-center py-[18px]',
+        // Horizontal swipes are ours: not the page's, and not the browser's swipe-to-go-back.
+        onSwipe && 'touch-pan-y touch-pinch-zoom overscroll-x-contain',
+      )}
+    >
+      {mobile ? img : (
+        <div
+          className="relative origin-top-left [transition:transform_.35s_ease]"
+          style={zoom ? { transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.z})` } : undefined}
+        >
+          {img}
+          {overlay}
+        </div>
+      )}
+      {!mobile && hud}
     </div>
   );
 }
 
-export function Caption({ children }: { children: ReactNode }) {
-  return <figcaption className="text-[13px] text-subtle mt-2.5">{children}</figcaption>;
+export function Caption({ children, className }: { children: ReactNode; className?: string }) {
+  return <figcaption className={cx('text-[13px] text-subtle mt-2.5', className)}>{children}</figcaption>;
 }
 
 export function Lightbox({ id, onClose }: { id: string | null; onClose: () => void }) {
   const { t } = useI18n();
   const ref = useRef<HTMLDialogElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const image = useShot(id ?? '');
   const meta = (id && META[id]) || ['', ''];
+  // Fitted to a phone or tablet, a landscape screenshot is too small to read: offer a pannable, readable size.
+  const canZoom = !!image && image.w > image.h && matchMedia('(max-width: 1080px)').matches;
+  const [zoomed, setZoomed] = useState(false);
 
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (id && image && !dialog.open && typeof dialog.showModal === 'function') dialog.showModal();
+    if (id && image && !dialog.open && typeof dialog.showModal === 'function') {
+      setZoomed(image.w > image.h && matchMedia('(max-width: 760px)').matches);
+      dialog.showModal();
+    }
   }, [id, image]);
+
+  // Start an enlarged view in the horizontal middle, where most of each screen's content is.
+  useLayoutEffect(() => {
+    const box = scrollRef.current;
+    if (!box || !zoomed) return;
+    box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2;
+    box.scrollTop = 0;
+  }, [zoomed, id]);
+
+  const headButton = 'inline-flex items-center gap-1.5 border-0 bg-white/14 text-white rounded-lg min-h-[34px] pointer-coarse:min-h-10 px-3 font-[650] hover:bg-white/24 flex-none';
 
   return (
     <dialog
@@ -97,18 +168,25 @@ export function Lightbox({ id, onClose }: { id: string | null; onClose: () => vo
       className="m-auto p-0 border-0 bg-transparent max-w-[min(1500px,96vw)] max-h-[94vh] overflow-visible"
     >
       <div className="grid gap-2.5">
-        <div className="flex items-center gap-3 text-white text-[13.5px]">
-          <span className="flex-1 min-w-0">{id ? `${t(meta[1])} · ${t(meta[0])}` : ''}</span>
-          <button
-            type="button"
-            onClick={() => ref.current?.close()}
-            className="border-0 bg-white/14 text-white rounded-lg min-h-[34px] px-3 font-[650] hover:bg-white/24"
-          >
+        <div className="flex items-center gap-2 xs:gap-3 text-white text-[13.5px]">
+          <span className="flex-1 min-w-0 leading-[1.4]">{id ? `${t(meta[1])} · ${t(meta[0])}` : ''}</span>
+          {canZoom && (
+            <button type="button" onClick={() => setZoomed(!zoomed)} className={headButton}>
+              <Icon name={zoomed ? 'zoomOut' : 'zoomIn'} className="size-4" />
+              {zoomed ? t(L('适应屏幕', 'Fit')) : t(L('放大', 'Zoom in'))}
+            </button>
+          )}
+          <button type="button" onClick={() => ref.current?.close()} className={headButton}>
             {t(L('关闭', 'Close'))} <kbd className="bg-transparent text-inherit border-white/35 [@media(hover:none)]:hidden">Esc</kbd>
           </button>
         </div>
-        <div className="max-h-[86vh] overflow-auto rounded-[10px] bg-surface">
-          {image && <img src={image.src} alt={t(meta[1])} className="block max-w-full h-auto" />}
+        <div ref={scrollRef} className="max-h-[86vh] overflow-auto overscroll-contain rounded-[10px] bg-surface">
+          {image && (
+            <img
+              src={image.src} width={image.w} height={image.h} alt={t(meta[1])}
+              className={cx('block h-auto', zoomed ? 'w-[1100px] max-w-none' : 'max-w-full')}
+            />
+          )}
         </div>
       </div>
     </dialog>

@@ -12,6 +12,7 @@ const SECTIONS: [string, string, string][] = [
   ['roles', '角色与权限', 'Roles'],
   ['chat', '会话工作台', 'Chat'],
   ['agents', '客服管理', 'Agents'],
+  ['setup', '知识库与接入', 'Setup'],
   ['features', '更多功能', 'Features'],
   ['appearance', '主题与语言', 'Theme & language'],
   ['faq', '常见问题', 'FAQ'],
@@ -36,6 +37,30 @@ function useActiveSection() {
     return () => observer.disconnect();
   }, []);
   return active;
+}
+
+/** A thin line along the bottom of the top bar showing how far down the guide you are. */
+function ReadingProgress() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      ref.current?.style.setProperty('transform', `scaleX(${max > 0 ? Math.min(scrollY / max, 1) : 0})`);
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule);
+    return () => { removeEventListener('scroll', schedule); removeEventListener('resize', schedule); cancelAnimationFrame(frame); };
+  }, []);
+  return (
+    <div
+      ref={ref} aria-hidden="true" style={{ transform: 'scaleX(0)' }}
+      className="absolute inset-x-0 -bottom-px h-0.5 origin-left bg-primary pointer-events-none"
+    />
+  );
 }
 
 /** Light / Dark switch. Labels are icon-only on small phones, except inside the Menu panel. */
@@ -101,7 +126,7 @@ export function Header({ setLang, setTheme }: { setLang: (lang: Lang) => void; s
           if (open && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) setOpen(false);
         }}
       >
-        <Wrap className="flex flex-nowrap items-center gap-2 min-h-[58px] py-2 tab:flex-wrap tab:gap-x-[18px] tab:gap-y-0 tab:min-h-[62px] tab:pb-0 nav:flex-nowrap nav:py-0">
+        <Wrap className="flex flex-nowrap items-center gap-2 max-[359px]:gap-1.5 min-h-[58px] py-2 tab:flex-wrap tab:gap-x-[18px] tab:gap-y-0 tab:min-h-[62px] tab:pb-0 nav:flex-nowrap nav:py-0">
           <a href="#overview" className="flex items-center gap-2.5 text-fg hover:text-fg no-underline flex-none mr-auto min-w-0 tab:mr-0">
             <span className="size-9 rounded-[10px] grid place-items-center bg-primary text-on-primary shadow-xs flex-none" aria-hidden="true">
               <Icon name="chat" className="size-[19px]" />
@@ -121,7 +146,8 @@ export function Header({ setLang, setTheme }: { setLang: (lang: Lang) => void; s
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="size-[17px]">
               <path d={open ? 'M18 6 6 18M6 6l12 12' : 'M4 7h16M4 12h16M4 17h16'} />
             </svg>
-            {tx('目录', 'Menu')}
+            {/* Icon-only on the narrowest phones, where the label would push the bar past the screen edge. */}
+            <span className="max-[359px]:sr-only">{tx('目录', 'Menu')}</span>
           </button>
           {/* On phones a drop-down panel under the bar; from 761px its contents sit in the bar itself. */}
           <div
@@ -149,7 +175,7 @@ export function Header({ setLang, setTheme }: { setLang: (lang: Lang) => void; s
                     key={id} href={`#${id}`} aria-current={current ? 'true' : 'false'}
                     className={cx(
                       'no-underline font-[550] flex items-center min-h-12 px-3.5 py-1.5 text-[15px] leading-[1.3] border rounded-[10px]',
-                      'tab:block tab:min-h-0 tab:px-2.5 tab:py-[7px] tab:text-[14px] tab:leading-[inherit] tab:whitespace-nowrap tab:border-0 tab:rounded-lg',
+                      'tab:block tab:min-h-0 tab:px-2 tab:py-[7px] tab:pointer-coarse:py-2 tab:text-[14px] tab:leading-[inherit] tab:whitespace-nowrap tab:border-0 tab:rounded-lg',
                       current
                         ? 'text-primary bg-primary-soft border-primary-border hover:text-primary'
                         : 'text-muted border-line hover:bg-surface-2 hover:text-fg',
@@ -174,6 +200,7 @@ export function Header({ setLang, setTheme }: { setLang: (lang: Lang) => void; s
             <div className="hidden tab:flex"><ThemeSeg setTheme={setTheme} labels="auto" /></div>
           </div>
         </Wrap>
+        <ReadingProgress />
       </header>
       {open && <div className="fixed inset-0 z-[19] bg-[rgb(15_23_42/40%)] tab:hidden" onClick={() => setOpen(false)} />}
     </>

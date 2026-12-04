@@ -1,22 +1,10 @@
 import { NEWS, SPOTLIGHT } from '../data/content';
 import type { Link } from '../data/types';
-import { L, useI18n, type Text } from '../lib/i18n';
+import { L, useI18n } from '../lib/i18n';
 import { Stage, WindowFrame } from './Screenshot';
-import { Band, Checks, Icon, IconBadge, Rich, SectionHead } from './ui';
+import { Band, Checks, Icon, IconBadge, LinkButton, NewBadge, Rich, SectionHead } from './ui';
 
 const SEE_IT = L('查看图解', 'See it on screen');
-
-function LinkButton({ label, link, goTo }: { label: Text; link: Link; goTo: (link: Link) => void }) {
-  const { t } = useI18n();
-  return (
-    <button
-      type="button" onClick={() => goTo(link)}
-      className="self-start inline-flex items-center gap-1.5 text-[13.5px] font-[650] bg-transparent border-0 p-0 text-primary"
-    >
-      {t(label)}<Icon name="arrow" className="size-[15px]" />
-    </button>
-  );
-}
 
 /** The headline feature: text and links beside a screenshot, stacked below 981px. */
 function Spotlight({ goTo }: { goTo: (link: Link) => void }) {
@@ -43,7 +31,7 @@ function Spotlight({ goTo }: { goTo: (link: Link) => void }) {
   );
 }
 
-/** Highlights: the spotlight, then four cards two per row (one per row up to 720px). */
+/** Highlights: the spotlight, then the cards two per row (one per row up to 720px). */
 export function NewsSection({ goTo }: { goTo: (link: Link) => void }) {
   const { t, tx } = useI18n();
   return (
@@ -61,6 +49,7 @@ export function NewsSection({ goTo }: { goTo: (link: Link) => void }) {
             <div className="flex items-center gap-3">
               <IconBadge icon={n.icon} tone={n.tone} />
               <h3 className="text-[16px] font-bold leading-[1.4]">{t(n.title)}</h3>
+              {n.isNew && <NewBadge className="ml-auto self-start" />}
             </div>
             <p className="text-muted text-[14px] leading-[1.65]"><Rich text={n.body} /></p>
             <div className="mt-auto flex">

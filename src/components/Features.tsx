@@ -1,10 +1,10 @@
-import { FEATURES, META, WHO } from '../data/content';
-import type { WhoKey } from '../data/types';
+import { FEATURES, META, NEW_SHOTS, WHO } from '../data/content';
+import type { Link, WhoKey } from '../data/types';
 import { useRef } from 'react';
 import { L, useI18n } from '../lib/i18n';
 import { useEdgeFades } from '../lib/rows';
 import { Caption, Stage, WindowFrame } from './Screenshot';
-import { Band, Checks, Icon, SectionHead, ViewPick, cx, pill, tabClass, tabKeys } from './ui';
+import { Band, Checks, Icon, LinkButton, NewBadge, SectionHead, ViewPick, cx, pill, tabClass, tabKeys } from './ui';
 
 export interface FeatureState { id: string; sub: number }
 
@@ -17,7 +17,11 @@ const WHO_STYLE: Record<WhoKey, string> = {
   staff: 'bg-surface-2 text-fg',
 };
 
-export function Features({ state, setState }: { state: FeatureState; setState: (next: FeatureState) => void }) {
+export function Features({ state, setState, goTo }: {
+  state: FeatureState;
+  setState: (next: FeatureState) => void;
+  goTo: (link: Link) => void;
+}) {
   const { t, tx, lang } = useI18n();
   const navRef = useRef<HTMLDivElement>(null);
   const f = FEATURES.find((x) => x.id === state.id) ?? FEATURES[0];
@@ -28,7 +32,7 @@ export function Features({ state, setState }: { state: FeatureState; setState: (
   useEdgeFades(navRef, [f.id, lang], (row) => row.querySelector('[aria-selected="true"]'));
 
   return (
-    <Band id="features">
+    <Band id="features" alt>
       <SectionHead
         id="features"
         kicker={tx('更多功能', 'More features')}
@@ -56,7 +60,7 @@ export function Features({ state, setState }: { state: FeatureState; setState: (
                 onClick={() => setState({ id: x.id, sub: 0 })}
                 className={cx(
                   'flex flex-none items-center gap-2.5 text-left text-[14px] font-semibold',
-                  'border border-line rounded-full px-[13px] py-[7px] xl:border-0 xl:rounded-[9px] xl:px-3 xl:py-[9px]',
+                  'border border-line rounded-full px-[13px] py-[7px] pointer-coarse:min-h-10 xl:border-0 xl:rounded-[9px] xl:px-3 xl:py-[9px]',
                   selected ? 'bg-primary-soft text-primary-strong' : 'bg-surface text-muted xl:bg-transparent hover:bg-surface-2 hover:text-fg',
                 )}
               >
@@ -75,6 +79,7 @@ export function Features({ state, setState }: { state: FeatureState; setState: (
           </div>
           <p className="text-muted text-[15.5px] max-w-[68ch]">{t(f.summary)}</p>
           <Checks items={points} className="grid-cols-1 md:grid-cols-2 gap-x-7 gap-y-2.5" iconClassName="text-primary" />
+          {f.link && <LinkButton label={L('查看分步图解', 'See it step by step')} link={f.link} goTo={goTo} />}
           {f.subs.length > 1 && (
             <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label={t(f.name)} onKeyDown={(e) => tabKeys(e, '[data-sub]')}>
               {f.subs.map((s, i) => (
@@ -85,6 +90,7 @@ export function Features({ state, setState }: { state: FeatureState; setState: (
                   className={tabClass(i === subIndex)}
                 >
                   {t(s[1])}
+                  {NEW_SHOTS.has(s[0]) && <NewBadge inverted={i === subIndex} />}
                 </button>
               ))}
             </div>
