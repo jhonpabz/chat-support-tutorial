@@ -243,10 +243,19 @@ h2 { font-size: clamp(25px, 3.2vw, 34px); font-weight: 750; letter-spacing: -0.0
   section[id] { scroll-margin-top: 112px; }
 }
 @media (max-width: 520px) {
+  .topbar .wrap { column-gap: 12px; }
   .brand-text small { display: none; }
   .seg button { padding: 0 9px; }
   /* Icon-only on phones; the label stays available to screen readers. */
   .seg .seg-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+/* The narrowest phones: just the logo, so the language and theme switches stay on the same row
+   (the name is still read out, and the page title sits right below). */
+@media (max-width: 359px) {
+  .brand-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media (max-width: 389px) {
+  :root[data-lang="en"] .brand-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 
 /* Hero ---------------------------------------------------------------------- */
@@ -313,13 +322,19 @@ h2 { font-size: clamp(25px, 3.2vw, 34px); font-weight: 750; letter-spacing: -0.0
   padding: 1px 10px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .zoom {
-  flex: none; border: 0; background: transparent; color: var(--subtle); cursor: pointer;
+  position: relative; flex: none; border: 0; background: transparent; color: var(--subtle); cursor: pointer;
   width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center;
 }
 .zoom:hover { background: var(--surface-3); color: var(--text); }
 .zoom svg { width: 15px; height: 15px; }
 .stage { position: relative; overflow: hidden; background: var(--surface-2); }
-.stage > img { display: block; width: 100%; height: auto; cursor: zoom-in; }
+.stage > img, .stage > .layer > img { display: block; width: 100%; height: auto; cursor: zoom-in; }
+/* Landscape screenshots: the image and the spotlight move together when a tour zooms in on a step;
+   the numbered markers sit above, unscaled. */
+.stage > .layer { position: relative; transform-origin: 0 0; transition: transform .35s ease; }
+.stage.instant, .stage.instant * { transition: none !important; }
+/* Horizontal swipes change tour steps: not the page's, and not the browser's swipe-to-go-back. */
+.tour-fig .stage { touch-action: pan-y pinch-zoom; overscroll-behavior-x: contain; }
 .stage.mobile { display: flex; justify-content: center; padding: 18px 0; }
 .stage.mobile > img { width: min(300px, 70%); border-radius: 18px; border: 1px solid var(--border-strong); box-shadow: var(--shadow-sm); }
 .missing { aspect-ratio: 16 / 10; display: grid; place-items: center; color: var(--subtle); font-size: 14px; padding: 24px; text-align: center; }
@@ -335,11 +350,21 @@ h2 { font-size: clamp(25px, 3.2vw, 34px); font-weight: 750; letter-spacing: -0.0
   border: 2px solid var(--surface); background: var(--marker); color: var(--on-marker);
   font-size: 12.5px; font-weight: 800; line-height: 1; cursor: pointer;
   display: grid; place-items: center; box-shadow: var(--shadow-sm);
-  font-variant-numeric: tabular-nums; transition: transform .2s ease;
+  font-variant-numeric: tabular-nums; transition: transform .2s ease, left .35s ease, top .35s ease;
 }
 .marker:hover { transform: scale(1.12); }
 .marker[aria-current="step"] { transform: scale(1.22); box-shadow: 0 0 0 4px var(--ring); }
 figcaption { font-size: 13px; color: var(--subtle); margin-top: 10px; }
+/* Under a tour screenshot: the caption, and on narrow screens a Whole screen / Zoom in switch. */
+.tour-fig figcaption { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.swipe-hint { display: none; }
+.focus-toggle {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; margin-top: -4px;
+  min-height: 32px; padding: 0 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+  font-size: 12.5px; font-weight: 700;
+}
+.focus-toggle svg { width: 15px; height: 15px; }
 
 /* Light / dark comparison --------------------------------------------------- */
 .compare .stage { cursor: ew-resize; touch-action: pan-y; }
@@ -529,9 +554,36 @@ figcaption { font-size: 13px; color: var(--subtle); margin-top: 10px; }
 .tour-nav { display: flex; gap: 8px; align-items: center; }
 .tour-nav .count { margin-left: auto; font-size: 13px; color: var(--subtle); font-variant-numeric: tabular-nums; }
 .tour-fig { position: sticky; top: 88px; margin: 0; min-width: 0; }
+/* Compact stepper (up to 1080px, in place of the step list): step chips, the current step, then large
+   Previous / Next under the screenshot. */
+.stepper { display: none; gap: 12px; min-width: 0; }
+.chips { list-style: none; display: flex; gap: 6px; overflow-x: auto; padding: 2px; margin: -2px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chips li { flex: none; }
+.chips button {
+  width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+  font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.chips button:hover { border-color: var(--border-strong); }
+.chips button.done { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary-strong); }
+.chips button[aria-current="step"] { background: var(--marker); border-color: var(--marker); color: var(--on-marker); }
+.step-card { display: grid; gap: 6px; padding: 16px; border-radius: var(--radius-lg); border: 1px solid var(--primary-border); background: var(--primary-soft); }
+.step-card .of { font-size: 12.5px; font-weight: 700; color: var(--primary); font-variant-numeric: tabular-nums; }
+.step-card h4 { font-size: 16px; line-height: 1.4; }
+.step-card .body { color: var(--muted); font-size: 14px; line-height: 1.65; }
+.stepper-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.stepper-nav .btn { justify-content: center; }
+.stepper-nav .btn:disabled { opacity: .5; cursor: default; }
+/* A horizontally scrolling row fades the edges that hide items. */
+.fade-end { mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
+.fade-start { mask-image: linear-gradient(to right, transparent, #000 32px); }
+.fade-start.fade-end { mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent); }
 @media (max-width: 1080px) {
-  .tour-body { grid-template-columns: 1fr; }
-  .tour-fig { position: static; order: -1; }
+  .tour-body { grid-template-columns: 1fr; gap: 16px; }
+  .tour-fig { position: static; }
+  .tour .steps, .tour .tour-side .tour-nav { display: none; }
+  .stepper { display: grid; }
 }
 
 /* Quick reference ---------------------------------------------------------- */
@@ -693,11 +745,58 @@ dialog.lightbox { padding: 0; border: 0; background: transparent; max-width: min
 dialog.lightbox::backdrop { background: var(--backdrop); }
 .lb-inner { display: grid; gap: 10px; }
 .lb-bar { display: flex; align-items: center; gap: 12px; color: #fff; font-size: 13.5px; }
-.lb-bar span { flex: 1; min-width: 0; }
-.lb-close { border: 0; background: rgb(255 255 255 / 14%); color: #fff; border-radius: 8px; min-height: 34px; padding: 0 12px; cursor: pointer; font-weight: 650; }
-.lb-close:hover { background: rgb(255 255 255 / 24%); }
-.lb-img { max-height: 86vh; overflow: auto; border-radius: 10px; background: var(--surface); }
+.lb-bar > span { flex: 1; min-width: 0; line-height: 1.4; }
+.lb-btn {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; border: 0; background: rgb(255 255 255 / 14%); color: #fff;
+  border-radius: 8px; min-height: 34px; padding: 0 12px; cursor: pointer; font-weight: 650;
+}
+.lb-btn:hover { background: rgb(255 255 255 / 24%); }
+.lb-btn svg { width: 16px; height: 16px; }
+.lb-img { max-height: 86vh; overflow: auto; overscroll-behavior: contain; border-radius: 10px; background: var(--surface); }
 .lb-img img { display: block; max-width: 100%; height: auto; }
+/* Phones and tablets: a landscape screenshot at a readable size, panned by scrolling. */
+.lb-img img.zoomed { width: 1100px; max-width: none; }
+@media (max-width: 520px) { .lb-bar { gap: 8px; } }
+@media (hover: none) { .lb-btn kbd { display: none; } }
+
+/* Reading progress and back to top ------------------------------------------ */
+.progress {
+  position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none;
+  background: var(--primary); transform: scaleX(0); transform-origin: 0 50%;
+}
+/* Phones only: appears once you are a couple of screens down and scrolling up, hides while you read on. */
+.to-top {
+  position: fixed; z-index: 15;
+  right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg);
+  opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .2s ease, transform .2s ease;
+}
+.to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+.to-top svg { width: 20px; height: 20px; }
+@media (min-width: 761px) { .to-top { display: none; } }
+
+/* Touch screens --------------------------------------------------------------- */
+/* Larger tap areas (about 40px) without changing the layout: padding cancelled by a negative margin for
+   text links, an invisible ::before reaching 8px past the edges for small icon buttons. */
+@media (pointer: coarse) {
+  .tab, .fnav button, .by-role button, .focus-toggle, .lb-btn { min-height: 40px; }
+  .by-role button { padding-left: 8px; }
+  .seg button { min-height: 40px; min-width: 40px; justify-content: center; }
+  .nav a { padding-block: 9px; }
+  .brand { padding-block: 2px; margin-block: -2px; }
+  .task-link, .value-more a, .foot-legal a { padding-block: 10px; margin-block: -10px; }
+  .zoom::before, .marker::before { content: ""; position: absolute; inset: -8px; }
+  .chips button { width: 40px; height: 40px; }
+  .stepper-nav .btn { min-height: 48px; }
+}
+@media (pointer: coarse) and (max-width: 1080px) { .swipe-hint { display: inline; } }
+
+@media print {
+  .tour .steps { display: grid !important; }
+  .stepper, .focus-toggle, .swipe-hint, .to-top, .progress { display: none !important; }
+  .stage > .layer { transform: none !important; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -735,6 +834,7 @@ dialog.lightbox::backdrop { background: var(--backdrop); }
       </div>
     </div>
   </div>
+  <div class="progress" aria-hidden="true"></div>
 </header>
 
 <main>
@@ -999,9 +1099,11 @@ dialog.lightbox::backdrop { background: var(--backdrop); }
   </div>
 </footer>
 
+<button type="button" class="to-top" id="to-top" tabindex="-1" aria-hidden="true" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+
 <dialog class="lightbox" id="lightbox" aria-label="截图 / Screenshot">
   <div class="lb-inner">
-    <div class="lb-bar"><span id="lb-caption"></span><button type="button" class="lb-close" id="lb-close"><span class="zh">关闭</span><span class="en">Close</span> <kbd style="background:transparent;color:inherit;border-color:rgb(255 255 255 / 35%)">Esc</kbd></button></div>
+    <div class="lb-bar"><span id="lb-caption"></span><button type="button" class="lb-btn" id="lb-zoom" hidden></button><button type="button" class="lb-btn" id="lb-close"><span class="zh">关闭</span><span class="en">Close</span> <kbd style="background:transparent;color:inherit;border-color:rgb(255 255 255 / 35%)">Esc</kbd></button></div>
     <div class="lb-img"><img id="lb-img" alt=""></div>
   </div>
 </dialog>
@@ -1035,7 +1137,11 @@ dialog.lightbox::backdrop { background: var(--backdrop); }
     x: '<path d="M18 6 6 18M6 6l12 12"/>',
     chev: '<path d="m6 9 6 6 6-6"/>',
     zoom: '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
-    key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
+    zoomIn: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/>',
+    zoomOut: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3M8 11h6"/>',
+    prev: '<path d="m15 18-6-6 6-6"/>',
+    next: '<path d="m9 18 6-6-6-6"/>',
+    key:'<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
     scope: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',
     dashboard: '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
     chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
@@ -1137,12 +1243,14 @@ dialog.lightbox::backdrop { background: var(--backdrop); }
     const meta = META[id] || ['', ''];
     return `<div class="window"><div class="window-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="path">${esc(route(meta[0]))}</span><button type="button" class="zoom" data-zoom="${esc(id)}" aria-label="${esc(t(L('放大截图', 'Enlarge screenshot')))}">${svg('zoom')}</button></div>${inner}</div>`;
   }
-  function stage(id, extra = '') {
+  // `overlay` is drawn on the image (and zooms with it); `hud` sits above it unscaled. Both only on landscape shots.
+  function stage(id, overlay = '', hud = '') {
     const image = shot(id);
     const meta = META[id] || ['', ''];
     if (!image) return `<div class="stage"><div class="missing">${esc(t(L('截图尚未嵌入。运行 tests/tutorial/capture.ts 生成截图。', 'Screenshots are not embedded yet. Run tests/tutorial/capture.ts to generate them.')))}</div></div>`;
-    const mobile = image.w < image.h;
-    return `<div class="stage${mobile ? ' mobile' : ''}" data-stage="${esc(id)}"><img src="${image.src}" width="${image.w}" height="${image.h}" alt="${esc(t(meta[1]))}" data-zoom="${esc(id)}" decoding="async">${extra}</div>`;
+    const img = `<img src="${image.src}" width="${image.w}" height="${image.h}" alt="${esc(t(meta[1]))}" data-zoom="${esc(id)}" decoding="async" loading="lazy">`;
+    if (image.w < image.h) return `<div class="stage mobile" data-stage="${esc(id)}">${img}</div>`;
+    return `<div class="stage" data-stage="${esc(id)}"><div class="layer">${img}${overlay}</div>${hud}</div>`;
   }
 
   // ------------------------------------------------------------------ value
@@ -1812,15 +1920,53 @@ dialog.lightbox::backdrop { background: var(--backdrop); }
     ],
   };
 
+  const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+  // Laid out on screen: the step list (wide screens) and the compact stepper (up to 1080px) swap with CSS.
+  const shown = (node) => !!node && node.offsetParent !== null;
+  // When a swipe on a tour screenshot last ended: the click right after it belongs to the swipe, not a request to enlarge.
+  let swipedAt = 0;
+  const justSwiped = (event) => performance.now() - swipedAt < 400 && !!event.target.closest('.tour-fig .stage');
+  // On narrow screenshots the highlighted box is too small to read, so scale it up to fill about 72% of the
+  // stage (at most 3x on phones, 2.2x on wider stages), centred where possible and never past the image edges.
+  function focusZoom(box, w, h) {
+    if (!box || !w || !h) return null;
+    const bx = (box.x / 100) * w, by = (box.y / 100) * h, bw = (box.w / 100) * w, bh = (box.h / 100) * h;
+    const z = Math.min(w < 480 ? 3 : 2.2, (w * 0.72) / bw, (h * 0.72) / bh);
+    if (z < 1.15) return null;
+    return { z, x: clamp(w / 2 - (bx + bw / 2) * z, w - w * z, 0), y: clamp(h / 2 - (by + bh / 2) * z, h - h * z, 0) };
+  }
+  // A horizontally scrolling row: fade the edges that hide items, and bring an item clear of the faded edges.
+  function edgeFades(row) {
+    if (!row) return;
+    const max = row.scrollWidth - row.clientWidth;
+    row.classList.toggle('fade-start', max > 1 && row.scrollLeft > 2);
+    row.classList.toggle('fade-end', max > 1 && row.scrollLeft < max - 2);
+  }
+  function scrollRowTo(row, item) {
+    if (!row || !item || row.scrollWidth <= row.clientWidth + 1) return;
+    const box = row.getBoundingClientRect();
+    const r = item.getBoundingClientRect();
+    if (r.left < box.left + 32) row.scrollBy({ left: r.left - box.left - 32, behavior: 'smooth' });
+    else if (r.right > box.right - 32) row.scrollBy({ left: r.right - box.right + 32, behavior: 'smooth' });
+  }
+
+  // A screenshot with a spotlight and numbered markers, and its steps. On wide screens the steps are a list
+  // beside a sticky screenshot. Up to 1080px they become a compact stepper under the screenshot (step chips,
+  // the current step, big Previous / Next), the screenshot can be swiped, and on narrow screens it zooms in on
+  // the highlighted area. render() builds a view; sync() applies the current step to it, so changing steps
+  // keeps the elements (and keyboard focus) and lets the spotlight, markers and zoom glide.
   const tours = new Map();
   function mountTour(el) {
     const views = TOURS[el.dataset.tour];
-    const state = { view: 0, step: 0 };
+    const state = { view: 0, step: 0, zoomOn: true };
+    let swipe = null;
+    let lastWidth = 0;
     tours.set(el.dataset.tour, { el, views, state, render });
     function render() {
       const view = views[state.view];
       const image = shot(view.shot);
       const boxes = (image && image.boxes) || {};
+      const landscape = !!image && image.w > image.h;
       const groups = [];
       views.forEach((v, i) => {
         const g = v.group ? t(v.group) : '';
@@ -1831,74 +1977,161 @@ dialog.lightbox::backdrop { background: var(--backdrop); }
       const tabs = views.length > 1
         ? `<div class="tabset" role="tablist" aria-label="${esc(t(L('视图', 'Views')))}">${groups.map((g) => `<div class="tabgroup">${g.name ? `<span class="tabgroup-label">${esc(g.name)}</span>` : ''}${g.items.map(([v, i]) => `<button type="button" class="tab" role="tab" data-view="${i}" aria-selected="${i === state.view}" tabindex="${i === state.view ? 0 : -1}">${esc(t(v.label))}${v.isNew ? newBadge() : ''}</button>`).join('')}</div>`).join('')}</div>`
         : '';
-      const markers = view.steps.map((s, i) => {
+      const stepLabel = (s, i) => esc(`${t(L('步骤', 'Step'))} ${i + 1}: ${t(s.title)}`);
+      const markers = landscape ? view.steps.map((s, i) => {
         const b = boxes[s.box];
         if (!b) return '';
-        const left = Math.min(Math.max(b.x, 1), 97);
-        const top = Math.min(Math.max(b.y, 1.5), 96);
-        return `<button type="button" class="marker" data-step="${i}" data-x="${left}" data-y="${top}" style="left:${left}%;top:${top}%" aria-label="${esc(`${t(L('步骤', 'Step'))} ${i + 1}: ${t(s.title)}`)}" ${i === state.step ? 'aria-current="step"' : ''}>${i + 1}</button>`;
-      }).join('');
-      const active = boxes[view.steps[state.step]?.box];
-      const spot = `<div class="spot" style="${active ? `left:${active.x}%;top:${active.y}%;width:${active.w}%;height:${active.h}%;opacity:1` : 'opacity:0;left:0;top:0;width:0;height:0'}"></div>`;
+        const left = clamp(b.x, 1, 97);
+        const top = clamp(b.y, 1.5, 96);
+        return `<button type="button" class="marker" data-step="${i}" data-x="${left}" data-y="${top}" style="left:${left}%;top:${top}%" aria-label="${stepLabel(s, i)}">${i + 1}</button>`;
+      }).join('') : '';
+      const spot = landscape ? '<div class="spot"></div>' : '';
+      const lightOnly = landscape && SHOTS[view.shot] && !SHOTS[view.shot][`${lang}-dark`] && theme() === 'dark' ? ` · ${esc(t(L('此截图为浅色模式', 'Shown in light mode')))}` : '';
+      const nextButton = (compact) => `<button type="button" class="btn primary" data-move="1"><span class="next-label"></span>${compact ? svg('next') : ''}</button>`;
       el.innerHTML = `${tabs}
         <div class="tour-body">
           <div class="tour-side">
             <p class="tour-intro">${rich(view.intro)}</p>
-            <ol class="steps">${view.steps.map((s, i) => `<li><button type="button" class="step" data-step="${i}" ${i === state.step ? 'aria-current="step"' : ''}><span class="num">${i + 1}</span><span><strong>${esc(t(s.title))}</strong><span class="body">${rich(s.body)}</span></span></button></li>`).join('')}</ol>
+            <ol class="steps">${view.steps.map((s, i) => `<li><button type="button" class="step" data-step="${i}"><span class="num">${i + 1}</span><span><strong>${esc(t(s.title))}</strong><span class="body">${rich(s.body)}</span></span></button></li>`).join('')}</ol>
             <div class="tour-nav">
-              <button type="button" class="btn" data-move="-1" ${state.step === 0 ? 'disabled' : ''}>${esc(t(L('上一步', 'Previous')))}</button>
-              <button type="button" class="btn primary" data-move="1" ${state.step === view.steps.length - 1 ? 'disabled' : ''}>${esc(t(L('下一步', 'Next')))}</button>
-              <span class="count">${state.step + 1} / ${view.steps.length}</span>
+              <button type="button" class="btn" data-move="-1">${esc(t(L('上一步', 'Previous')))}</button>
+              ${nextButton(false)}
+              <span class="count"></span>
             </div>
           </div>
-          <figure class="tour-fig">${windowFrame(view.shot, stage(view.shot, image && !(image.w < image.h) ? spot + markers : ''))}<figcaption>${esc(t((META[view.shot] || [])[1]))}${image && image.w > image.h && SHOTS[view.shot] && !SHOTS[view.shot][`${lang}-dark`] && theme() === 'dark' ? ` · ${esc(t(L('此截图为浅色模式', 'Shown in light mode')))}` : ''}</figcaption></figure>
+          <figure class="tour-fig">${windowFrame(view.shot, stage(view.shot, spot, markers))}<figcaption><span>${esc(t((META[view.shot] || [])[1]))}${lightOnly}<span class="swipe-hint"> · ${esc(t(L('左右滑动截图可切换步骤', 'Swipe the screenshot to change steps')))}</span></span><button type="button" class="focus-toggle" hidden></button></figcaption></figure>
+          <div class="stepper">
+            <ol class="chips" aria-label="${esc(t(L('全部步骤', 'All steps')))}">${view.steps.map((s, i) => `<li><button type="button" data-chip="${i}" aria-label="${stepLabel(s, i)}">${i + 1}</button></li>`).join('')}</ol>
+            <div class="step-card" aria-live="polite"><p class="of"></p><h4></h4><p class="body"></p></div>
+            <div class="stepper-nav">
+              <button type="button" class="btn" data-move="-1">${svg('prev')}${esc(t(L('上一步', 'Previous')))}</button>
+              ${nextButton(true)}
+            </div>
+          </div>
         </div>`;
-      layoutMarkers(el);
+      el.querySelector('.chips').addEventListener('scroll', (event) => edgeFades(event.currentTarget), { passive: true });
+      sync(true);
+    }
+    function sync(instant = false) {
+      const view = views[state.view];
+      const step = view.steps[state.step];
+      const last = view.steps.length - 1;
+      // After the last step, Next carries on to the tour's next view.
+      const nextView = state.step === last && state.view < views.length - 1 ? state.view + 1 : null;
+      const nextLabel = t(nextView != null ? L('下一视图', 'Next view') : L('下一步', 'Next'));
+      el.querySelectorAll('[data-step], [data-chip]').forEach((b) => {
+        const i = Number(b.dataset.step ?? b.dataset.chip);
+        if (i === state.step) b.setAttribute('aria-current', 'step');
+        else b.removeAttribute('aria-current');
+        if (b.dataset.chip != null) b.classList.toggle('done', i < state.step);
+      });
+      el.querySelectorAll('[data-move="-1"]').forEach((b) => { b.disabled = state.step === 0; });
+      el.querySelectorAll('[data-move="1"]').forEach((b) => {
+        b.disabled = state.step === last && nextView == null;
+        b.querySelector('.next-label').textContent = nextLabel;
+        if (nextView != null) b.setAttribute('aria-label', `${nextLabel}: ${t(views[nextView].label)}`);
+        else b.removeAttribute('aria-label');
+      });
+      el.querySelector('.count').textContent = `${state.step + 1} / ${view.steps.length}`;
+      el.querySelector('.step-card .of').textContent = lang === 'zh' ? `第 ${state.step + 1} 步，共 ${view.steps.length} 步` : `Step ${state.step + 1} of ${view.steps.length}`;
+      el.querySelector('.step-card h4').textContent = t(step.title);
+      el.querySelector('.step-card .body').innerHTML = rich(step.body);
+      const chips = el.querySelector('.chips');
+      requestAnimationFrame(() => { scrollRowTo(chips, chips.querySelector('[aria-current="step"]')); edgeFades(chips); });
+      layout(instant);
+    }
+    // Zooms in on the current step on narrow screenshots and keeps markers from covering each other. On narrow
+    // screenshots only the current step's marker shows, and none while zoomed in (it would cover the label it
+    // points at; the step card shows the number). `instant` skips the transitions (new view, resize).
+    function layout(instant = false) {
+      const stageEl = el.querySelector('.tour-fig .stage');
+      const toggle = el.querySelector('.focus-toggle');
+      const layer = stageEl && stageEl.querySelector('.layer');
+      if (!layer) { toggle.hidden = true; return; }
+      const width = stageEl.clientWidth;
+      const height = stageEl.clientHeight;
+      if (!width || !height) return;
+      const view = views[state.view];
+      const image = shot(view.shot);
+      const box = image && image.boxes && image.boxes[view.steps[state.step].box];
+      const narrow = width < 640;
+      const focus = narrow ? focusZoom(box, width, height) : null;
+      const zoom = state.zoomOn ? focus : null;
+      const z = zoom ? zoom.z : 1;
+      if (instant) stageEl.classList.add('instant');
+      layer.style.transform = zoom ? `translate(${zoom.x}px, ${zoom.y}px) scale(${z})` : '';
+      // The spotlight scales with the image; its outline and corners are scaled back to their usual size.
+      layer.querySelector('.spot').style.cssText = box
+        ? `left:${box.x}%;top:${box.y}%;width:${box.w}%;height:${box.h}%;opacity:1;outline-width:${2 / z}px;outline-offset:${1 / z}px;border-radius:${8 / z}px`
+        : 'opacity:0;left:0;top:0;width:0;height:0';
+      toggle.hidden = !focus;
+      if (focus) toggle.innerHTML = `${svg(state.zoomOn ? 'zoomOut' : 'zoomIn')}${esc(t(state.zoomOn ? L('看全图', 'Whole screen') : L('放大重点', 'Zoom in')))}`;
+      const placed = [];
+      for (const marker of stageEl.querySelectorAll('.marker')) {
+        marker.hidden = !!zoom || (narrow && Number(marker.dataset.step) !== state.step);
+        if (marker.hidden) continue;
+        let x = (Number(marker.dataset.x) / 100) * width;
+        const y = (Number(marker.dataset.y) / 100) * height;
+        for (let guard = 0; guard < 12 && placed.some(([px, py]) => Math.abs(px - x) < 30 && Math.abs(py - y) < 30); guard++) x += 30;
+        x = Math.min(x, width - 16);
+        placed.push([x, y]);
+        marker.style.left = `${x}px`;
+        marker.style.top = `${y}px`;
+      }
+      if (instant) { void stageEl.offsetWidth; stageEl.classList.remove('instant'); }
+    }
+    // Previous / Next (and, after the last step, on to the next view); keeps keyboard focus on a sensible control.
+    function move(delta) {
+      const last = views[state.view].steps.length - 1;
+      if (delta === 1 && state.step === last && state.view < views.length - 1) {
+        state.view += 1;
+        state.step = 0;
+        render();
+      } else {
+        state.step = clamp(state.step + delta, 0, last);
+        sync();
+      }
+      const same = [...el.querySelectorAll(`[data-move="${delta}"]`)].find((b) => shown(b) && !b.disabled);
+      const current = [...el.querySelectorAll('.step[aria-current="step"], [data-chip][aria-current="step"]')].find(shown);
+      (same || current)?.focus();
     }
     el.addEventListener('click', (event) => {
-      const target = event.target.closest('[data-view],[data-step],[data-move]');
+      if (justSwiped(event)) return;
+      const target = event.target.closest('[data-view],[data-step],[data-chip],[data-move],.focus-toggle');
       if (!target || !el.contains(target)) return;
+      if (target.classList.contains('focus-toggle')) { state.zoomOn = !state.zoomOn; layout(); return; }
       if (target.dataset.view != null) { state.view = Number(target.dataset.view); state.step = 0; render(); el.querySelector(`[data-view="${state.view}"]`)?.focus(); return; }
-      if (target.dataset.move != null) {
-        state.step = Math.min(Math.max(state.step + Number(target.dataset.move), 0), views[state.view].steps.length - 1);
-        render(); el.querySelector(`[data-move="${target.dataset.move}"]:not([disabled])`)?.focus() || el.querySelector('.step[aria-current="step"]')?.focus();
-        return;
-      }
-      state.step = Number(target.dataset.step);
-      const fromMarker = target.classList.contains('marker');
-      render();
-      (fromMarker ? el.querySelector(`.marker[data-step="${state.step}"]`) : el.querySelector(`.step[data-step="${state.step}"]`))?.focus();
+      if (target.dataset.move != null) { move(Number(target.dataset.move)); return; }
+      state.step = Number(target.dataset.step ?? target.dataset.chip);
+      sync();
     });
-    el.addEventListener('keydown', (event) => tabKeys(event, el, '[role="tab"]'));
+    el.addEventListener('keydown', (event) => { tabKeys(event, el, '[role="tab"]'); tabKeys(event, el, '[data-chip]'); });
+    // Touch and pen only (a mouse drag over the screenshot should not change steps). Swipes stay within the view.
+    el.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'mouse' || !event.target.closest('.tour-fig .stage')) return;
+      swipe = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    });
+    el.addEventListener('pointerup', (event) => {
+      const s = swipe;
+      swipe = null;
+      if (!s || s.id !== event.pointerId) return;
+      const dx = event.clientX - s.x;
+      const dy = event.clientY - s.y;
+      if (Math.abs(dx) <= 40 || Math.abs(dx) <= Math.abs(dy) * 1.5) return;
+      swipedAt = performance.now();
+      state.step = clamp(state.step + (dx < 0 ? 1 : -1), 0, views[state.view].steps.length - 1);
+      sync();
+    });
+    el.addEventListener('pointercancel', () => { swipe = null; });
     render();
+    // Re-measure when the tour gets wider or narrower (not when the step text changes its height).
+    new ResizeObserver(() => {
+      if (el.clientWidth === lastWidth) return;
+      lastWidth = el.clientWidth;
+      layout(true);
+      edgeFades(el.querySelector('.chips'));
+    }).observe(el);
   }
-  // Keep numbered markers from covering each other; on narrow screenshots only the
-  // current step's marker is shown (the step list sits right below).
-  function layoutMarkers(scope) {
-    const stageEl = scope.querySelector('.tour-fig .stage');
-    if (!stageEl) return;
-    const width = stageEl.clientWidth;
-    const height = stageEl.clientHeight;
-    if (!width || !height) return;
-    const narrow = width < 640;
-    const placed = [];
-    for (const marker of stageEl.querySelectorAll('.marker')) {
-      marker.hidden = narrow && marker.getAttribute('aria-current') !== 'step';
-      if (marker.hidden) continue;
-      let x = (Number(marker.dataset.x) / 100) * width;
-      const y = (Number(marker.dataset.y) / 100) * height;
-      for (let guard = 0; guard < 12 && placed.some(([px, py]) => Math.abs(px - x) < 30 && Math.abs(py - y) < 30); guard++) x += 30;
-      x = Math.min(x, width - 16);
-      placed.push([x, y]);
-      marker.style.left = `${x}px`;
-      marker.style.top = `${y}px`;
-    }
-  }
-  let resizeTimer = 0;
-  addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => tours.forEach((tour) => layoutMarkers(tour.el)), 120);
-  });
   function tabKeys(event, scope, selector) {
     const tab = event.target.closest(selector);
     if (!tab || !scope.contains(tab)) return;
@@ -1909,7 +2142,7 @@ dialog.lightbox::backdrop { background: var(--backdrop); }
     event.preventDefault();
     const target = all[(next + all.length) % all.length];
     target.click();
-    scope.querySelector(`${selector}[aria-selected="true"]`)?.focus();
+    (scope.querySelector(`${selector}[aria-selected="true"]`) || target).focus();
   }
 
   // ------------------------------------------------------------------ compare
@@ -2282,19 +2515,65 @@ dialog.lightbox::backdrop { background: var(--backdrop); }
 
   // ------------------------------------------------------------------ lightbox
   const lightbox = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lb-img');
+  const lbZoom = document.getElementById('lb-zoom');
+  // Fitted to a phone or tablet, a landscape screenshot is too small to read: offer a pannable, readable size,
+  // starting in the horizontal middle, where most of each screen's content is.
+  function zoomLightbox(on) {
+    lbImg.classList.toggle('zoomed', on);
+    lbZoom.innerHTML = `${svg(on ? 'zoomOut' : 'zoomIn')}${esc(t(on ? L('适应屏幕', 'Fit') : L('放大', 'Zoom in')))}`;
+    const box = lbImg.parentElement;
+    if (on) { box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2; box.scrollTop = 0; }
+  }
   document.addEventListener('click', (event) => {
     const zoom = event.target.closest('[data-zoom]');
-    if (!zoom || zoom.closest('.compare')) return;
+    if (!zoom || zoom.closest('.compare') || justSwiped(event)) return;
     const id = zoom.dataset.zoom;
     const image = shot(id);
     if (!image) return;
-    document.getElementById('lb-img').src = image.src;
-    document.getElementById('lb-img').alt = t((META[id] || [])[1]);
+    const landscape = image.w > image.h;
+    lbImg.src = image.src;
+    lbImg.width = image.w;
+    lbImg.height = image.h;
+    lbImg.alt = t((META[id] || [])[1]);
     document.getElementById('lb-caption').textContent = `${t((META[id] || [])[1])} · ${route((META[id] || [''])[0])}`;
+    lbZoom.hidden = !(landscape && matchMedia('(max-width: 1080px)').matches);
     if (typeof lightbox.showModal === 'function') lightbox.showModal();
+    zoomLightbox(landscape && matchMedia('(max-width: 760px)').matches);
   });
+  lbZoom.addEventListener('click', () => zoomLightbox(!lbImg.classList.contains('zoomed')));
   document.getElementById('lb-close').addEventListener('click', () => lightbox.close());
   lightbox.addEventListener('click', (event) => { if (event.target === lightbox) lightbox.close(); });
+
+  // ------------------------------------------------------------------ reading progress and back to top
+  // A thin line along the bottom of the top bar shows how far down the guide you are.
+  const progress = document.querySelector('.topbar .progress');
+  let progressFrame = 0;
+  function updateProgress() {
+    progressFrame = 0;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    progress.style.transform = `scaleX(${max > 0 ? Math.min(scrollY / max, 1) : 0})`;
+  }
+  const scheduleProgress = () => { if (!progressFrame) progressFrame = requestAnimationFrame(updateProgress); };
+  addEventListener('scroll', scheduleProgress, { passive: true });
+  addEventListener('resize', scheduleProgress);
+  // Phones: a round button back to the top. It appears once you are a couple of screens down and scrolling up,
+  // and hides while you read on, so it never sits on content.
+  const toTop = document.getElementById('to-top');
+  let lastScroll = scrollY;
+  addEventListener('scroll', () => {
+    const delta = scrollY - lastScroll;
+    if (Math.abs(delta) < 6) return;
+    const visible = delta < 0 && scrollY > innerHeight * 2;
+    toTop.classList.toggle('show', visible);
+    toTop.tabIndex = visible ? 0 : -1;
+    toTop.setAttribute('aria-hidden', String(!visible));
+    lastScroll = scrollY;
+  }, { passive: true });
+  toTop.addEventListener('click', () => {
+    scrollTo({ top: 0 });
+    document.querySelector('.brand').focus({ preventScroll: true });
+  });
 
   // ------------------------------------------------------------------ language and theme
   function renderAll() {
@@ -2306,6 +2585,8 @@ dialog.lightbox::backdrop { background: var(--backdrop); }
     compares.forEach((render) => render());
     renderFeatures();
     renderFaq();
+    toTop.setAttribute('aria-label', t(L('回到顶部', 'Back to top')));
+    updateProgress();
     const date = DATA.generatedAt ? new Date(DATA.generatedAt) : null;
     document.getElementById('shot-date').textContent = date && !Number.isNaN(date.getTime())
       ? `· ${t(L('截图更新于', 'Screenshots updated'))} ${date.toLocaleDateString(lang === 'zh' ? 'zh-CN' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`
